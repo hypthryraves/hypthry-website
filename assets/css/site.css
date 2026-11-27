@@ -189,3 +189,26 @@ a:hover { color: var(--violet); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- sheet-driven additions ---------- */
+#hero-body { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.drop__link { display: contents; }
+.drop__hero--boiler { aspect-ratio: 4 / 5; width: min(34vw, 460px); overflow: hidden; border-radius: 18px; background: #000; display: flex; align-items: center; justify-content: center; }
+.drop__hero--boiler .tunnel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.drop__hero--boiler .contour { position: relative; width: 70%; height: auto; }
+.drop__hero--wide { width: min(70vw, 980px); aspect-ratio: auto; top: 10px; }
+.drop__hero--wide img { filter: none; }
+.tier.is-sold { text-decoration: line-through; opacity: .55; cursor: not-allowed; }
+.tier.is-sold span { text-decoration: none; display: inline-block; margin-left: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.tb-empty { font-size: 15px; color: var(--muted); padding: 10px 0; display: inline-block; }
+.tb-cta.is-sold, .is-dark .tb-cta.is-sold { background: #3a3a3a; color: #ede8de; }
+.tb-cta.is-muted, .is-dark .tb-cta.is-muted { background: #6b665f; color: #fff; }
+body.page-dark { background: var(--night); color: var(--cream); }
+body.page-dark main { background: var(--night); }
+body.page-dark .sec-head p, body.page-dark .details p { color: #c9c3b9; }
+body.page-dark .ticker { background: var(--violet); color: #fff; }
+[hidden] { display: none !important; }
+@media (max-width: 860px) {
+  .drop__hero--boiler { width: 64vw; }
+  .drop__hero--wide { width: 110vw; }
+}
