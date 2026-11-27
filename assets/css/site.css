@@ -212,3 +212,4 @@ body.page-dark .ticker { background: var(--violet); color: #fff; }
   .drop__hero--boiler { width: 64vw; }
   .drop__hero--wide { width: 110vw; }
 }
+.drop > .wrap { width: 100%; }
