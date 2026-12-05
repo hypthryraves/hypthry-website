@@ -36,6 +36,7 @@ a{color:inherit}
 .grid b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;text-transform:uppercase;margin-top:3px;line-height:1.05;overflow-wrap:anywhere}
 .st{margin-top:18px;text-align:center;font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;padding:12px;border-radius:10px}
 .st.ok{background:#d8e2c0;color:#3a4220}.st.u{background:#eb4d1e;color:#fff}
+.top.cp{background:#eb4d1e}.top.cp .ht{color:#17170f}.top.cp .dt{color:#fde3d6}.foot.cp{background:#3a4220}
 .foot{display:flex;justify-content:space-between;background:#eb4d1e;color:#fff;padding:12px 22px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .hint{text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6b665f;margin-top:18px;line-height:1.6}
 .box{padding:24px 22px 26px}
@@ -2360,16 +2361,17 @@ var API='https://script.google.com/macros/s/AKfycbyi3VwPNUVLgRKbeyIoQKZgeLEwda-9
 var WM='<svg viewBox="-8 0 730 100" class="wm" aria-label="HYPTHRY"><g transform="skewX(-8)"><path fill-rule="evenodd" fill="#efe9dd" d="M0.0,14.0 L14.0,0.0 L30.0,0.0 L30.0,86.0 L16.0,100.0 L0.0,100.0 Z M64.0,14.0 L78.0,0.0 L94.0,0.0 L94.0,86.0 L80.0,100.0 L64.0,100.0 Z M30.0,40.0 L64.0,40.0 L64.0,62.0 L30.0,62.0 Z M98.0,0.0 L134.0,0.0 L148.0,30.0 L162.0,0.0 L198.0,0.0 L164.0,58.0 L164.0,86.0 L150.0,100.0 L132.0,100.0 L132.0,58.0 Z M204,14 L218,0 H266 C290,0 304,15 304,35 C304,55 290,70 266,70 H234 V86 L220,100 H204 Z M234,22 H264 C272,22 276,27 276,35 C276,43 272,48 264,48 H234 Z M306.0,14.0 L320.0,0.0 L402.0,0.0 L402.0,26.0 L369.0,26.0 L369.0,86.0 L355.0,100.0 L339.0,100.0 L339.0,26.0 L306.0,26.0 Z M406.0,14.0 L420.0,0.0 L436.0,0.0 L436.0,86.0 L422.0,100.0 L406.0,100.0 Z M470.0,14.0 L484.0,0.0 L500.0,0.0 L500.0,86.0 L486.0,100.0 L470.0,100.0 Z M436.0,40.0 L470.0,40.0 L470.0,62.0 L436.0,62.0 Z M510,14 L524,0 H572 C596,0 610,15 610,35 C610,55 596,70 572,70 H540 V86 L526,100 H510 Z M540,22 H570 C578,22 582,27 582,35 C582,43 578,48 570,48 H540 Z M556.0,70.0 L590.0,70.0 L616.0,100.0 L580.0,100.0 Z M614.0,0.0 L650.0,0.0 L664.0,30.0 L678.0,0.0 L714.0,0.0 L680.0,58.0 L680.0,86.0 L666.0,100.0 L648.0,100.0 L648.0,58.0 Z"/></g></svg>';
 var app=document.getElementById('app');
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function top(title,sub){return '<div class="top"><div class="tr">'+WM+'<span class="adm">Admit one</span></div><div class="ht">/ hype · theory /</div>'+(title?'<div class="ev">'+esc(title)+'</div>':'')+(sub?'<div class="dt">'+esc(sub)+'</div>':'')+'</div>'}
+function top(title,sub,cp){return '<div class="top'+(cp?' cp':'')+'"><div class="tr">'+WM+'<span class="adm">'+(cp?'Admit two':'Admit one')+'</span></div><div class="ht">'+(cp?'♥ Couple Pass':'/ hype · theory /')+'</div>'+(title?'<div class="ev">'+esc(title)+'</div>':'')+(sub?'<div class="dt">'+esc(sub)+'</div>':'')+'</div>'}
 function qrImg(text){var q=qrcode(0,'M');q.addData(text);q.make();return q.createDataURL(10,2)}
 function pass(t){
-  var ev=t.event||{};var status=t.used?'Used · '+t.at:'Valid · not used yet';
-  app.innerHTML='<div class="pass">'+top(ev.name,[ev.date,ev.time].filter(Boolean).join('  ·  '))+
+  var ev=t.event||{};var cp=(t.admits||1)>1;
+  var status=t.used?'Used · '+t.at:cp?(t.uses?t.uses+' of '+t.admits+' entered · '+(t.admits-t.uses)+' left':'Valid · admits '+t.admits):'Valid · not used yet';
+  app.innerHTML='<div class="pass">'+top(ev.name,[ev.date,ev.time].filter(Boolean).join('  ·  '),cp)+
   '<div class="perf"></div><div class="mid"><div class="qrbox"><img alt="Ticket QR" src="'+qrImg(t.qr)+'"></div><div class="tid">'+esc(t.id)+'</div>'+
-  '<div class="grid"><div><span>Name</span><b>'+esc(t.name)+'</b></div><div><span>Tier</span><b>'+esc(t.tier)+'</b></div>'+
+  (cp?'<div class="grid"><div class="full"><span>Names</span><b>'+esc(t.name)+(t.partner?' &amp; '+esc(t.partner):'')+'</b></div>':'<div class="grid"><div><span>Name</span><b>'+esc(t.name)+'</b></div><div><span>Tier</span><b>'+esc(t.tier)+'</b></div>')+
   '<div class="full"><span>Venue</span><b>'+esc(ev.venue)+'</b></div></div>'+
   '<div class="st '+(t.used?'u':'ok')+'">'+esc(status)+'</div></div>'+
-  '<div class="foot"><span>A higher frequency</span><span>One QR = one entry</span></div></div>'+
+  '<div class="foot'+(cp?' cp':'')+'"><span>A higher frequency</span><span>'+(cp?'One QR · two entries':'One QR = one entry')+'</span></div></div>'+
   '<p class="hint">Screenshot this pass and show the QR at the door<br>Keep your ticket ID: '+esc(t.id)+'</p>';
   document.title=t.name+' · '+(ev.name||'HYPTHRY')+' ticket';
 }
