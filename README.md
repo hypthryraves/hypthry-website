@@ -1,6 +1,7 @@
 # HYPTHRY — website
 
 A static site (plain HTML, CSS and JavaScript — no build step) hosted on Vercel.
+Look: black, cherry and white glow · fonts Geist, Geist Mono and Syncopate · artwork in `assets/img/<format>-wide|tall|card.webp`.
 **Events are managed from the HYPTHRY Google Sheet — no code, no re-uploading.**
 
 ```
@@ -18,17 +19,17 @@ setup/google-apps-script.gs  The script behind the Google Sheet
 **Events tab — one row per event**
 | column | what it does |
 |---|---|
-| id | short link name, e.g. `coffee-rave-02`. Lowercase, dashes, never change it after sharing |
+| id | short link name, e.g. `afterglow`. Lowercase, dashes, never change it after sharing |
 | status | `announced` (button: Get early access) · `on sale` (button: Get tickets, uses ticket_url) · `sold out` · `past` (removed from the site lists) · `hidden` |
 | featured | `yes` = the big event on the homepage. Keep only one `yes` |
 | drop | label like `Drop 003` |
-| name | e.g. `Coffee Rave — Vol. 02` |
-| format | `Coffee Rave` · `Rave` · `Boiler Room` · `Movement` — picks the artwork and light/dark look |
+| name | e.g. `Afterglow` |
+| format | `Rave` · `Boiler Room` · `Movement` — picks the artwork (Rave = lasers, Boiler Room = live camera, Movement = speed trails). Every party, day or night, is a `Rave`; old `Coffee Rave` rows still show as Rave |
 | date, time, venue, area | shown exactly as you type them |
 | lineup | artists separated by commas |
 | tagline | short line, e.g. `Beats · Brews · Daylight` |
 | info | "Good to know" box on the event page |
-| ticket_url | link from your ticketing platform |
+| ticket_url | link from your ticketing platform. If an event is `on sale` and this is empty, the button says **DM to book** and opens our Instagram DMs (`DM_URL` in config.js) |
 
 **Tiers tab — one row per ticket tier**
 | column | what it does |

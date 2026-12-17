@@ -105,7 +105,7 @@ function setupEvents() {
   var dd = function (list) { return SpreadsheetApp.newDataValidation().requireValueInList(list, true).setAllowInvalid(false).build(); };
   ev.getRange('B2:B200').setDataValidation(dd(['announced', 'on sale', 'sold out', 'past', 'hidden']));
   ev.getRange('C2:C200').setDataValidation(dd(['yes', 'no']));
-  ev.getRange('F2:F200').setDataValidation(dd(['Coffee Rave', 'Rave', 'Boiler Room', 'Movement']));
+  ev.getRange('F2:F200').setDataValidation(dd(['Rave', 'Boiler Room', 'Movement']));
   ti.getRange('D2:D500').setDataValidation(dd(['available', 'sold out', 'hidden']));
   ev.setColumnWidths(1, EVENT_HEADERS.length, 160);
   ti.setColumnWidths(1, 4, 160);
@@ -114,7 +114,7 @@ function setupEvents() {
     B1: 'announced = shown, button says Get early access · on sale = Get tickets (uses ticket_url) · sold out = shows Sold out · past = hidden from lists · hidden = not shown',
     C1: 'yes = shown big on the homepage. Only one event should be yes.',
     D1: 'Small label, e.g. Drop 003',
-    F1: 'Picks the artwork and look: Coffee Rave (light, cup) · Rave (dark, mascot) · Boiler Room (dark, tunnel) · Movement (light)',
+    F1: 'Picks the artwork: Rave (lasers, every party day or night) · Boiler Room (live camera) · Movement (speed trails)',
     K1: 'Artists separated by commas',
     N1: 'Ticket link from District / Skillbox etc. Used when status is on sale.'
   };
