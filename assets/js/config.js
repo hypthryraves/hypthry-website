@@ -9,6 +9,8 @@
   INSTAGRAM_URL   : your Instagram profile.
   CONTACT_EMAIL   : for venues, brands and tables.
   DM_URL          : where "DM to book" goes when an event is on sale but has no ticket_url.
+  SITE_CSV_URL    : the published link of the sheet's "Site" tab (File → Share → Publish to web → Site → .csv).
+                    Leave empty to use the words built into the pages.
   FALLBACK        : shown only if the sheet can't be reached (keep roughly in sync, optional).
 */
 window.HYPTHRY = {
@@ -17,6 +19,7 @@ window.HYPTHRY = {
   INSTAGRAM_URL: 'https://instagram.com/hypthry',
   CONTACT_EMAIL: 'hypthry@gmail.com',
   DM_URL: 'https://ig.me/m/hypthry',
+  SITE_CSV_URL: '',
   FALLBACK: {
     events: [
       { id: 'afterglow', status: 'on sale', featured: 'yes', drop: 'Chapter 01', name: 'Afterglow', format: 'Rave',

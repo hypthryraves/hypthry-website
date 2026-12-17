@@ -58,3 +58,21 @@ See the steps at the top of `setup/google-apps-script.gs`. After changing the sc
 
 ## Deploying changes to the site files
 Edit on GitHub (pencil icon, or press `.` for the web editor) → Commit. Vercel republishes automatically.
+
+## Site tab — the words, switches and links on the site
+
+A **Site** tab in the same Google Sheet controls everything that isn't an event: the giant tagline, the announcement bar,
+section headings and text, the format cards (label, text, show/hide), which sections show, and your links.
+It has three columns: `key`, `value`, `what it does`. Only edit the **value** column. Leave a value empty to use the site's built-in words.
+
+- `yes` / `no` rows show or hide a section (hidden sections also leave the bottom bar).
+- Press **Alt+Enter** inside a cell for a new line.
+- Changes show on the site within about 5 minutes (Google refreshes published sheets every few minutes).
+
+**One-time setup**
+1. In the sheet: File → Import → Upload `HYPTHRY_Site_tab.csv` → *Insert new sheet(s)* → rename the new tab to **Site**.
+2. File → Share → **Publish to web** → choose the **Site** tab and **Comma-separated values (.csv)** → Publish → copy the link.
+3. Paste that link into `assets/js/config.js` as `SITE_CSV_URL: 'https://docs.google.com/…output=csv'` and commit.
+
+Only the Site tab is published (anyone with the link can read it, which is fine: it's what the website shows anyway).
+Never publish the Sign-ups, Partners or ticket tabs.

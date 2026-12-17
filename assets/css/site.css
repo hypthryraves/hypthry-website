@@ -346,3 +346,10 @@ main > .join:last-child { margin-bottom: clamp(72px, 9vw, 120px); }
   .rail__l { font-size: 8px; letter-spacing: .14em; }
   .rail__ticks { gap: 2px; height: 16px; }
 }
+
+/* announcement bar (from the sheet's Site tab) */
+.announce { position: relative; z-index: 30; display: block; padding: 11px var(--pad); text-align: center; background: var(--cherry); color: #fff; text-decoration: none; font-size: 11px; line-height: 1.5; box-shadow: 0 0 30px rgba(200,35,63,.45); }
+a.announce:hover { color: #fff; background: var(--cherry-l); }
+.has-announce .stage { min-height: calc(100svh - 41px); }
+.has-announce .stage__mascot { height: min(calc(94svh - 41px), 980px); }
+[data-k] { white-space: normal; }

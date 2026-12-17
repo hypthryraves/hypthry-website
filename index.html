@@ -28,27 +28,27 @@
 <h1 class="sr-only">HYPTHRY, said hype theory. Larp for life.</h1>
 <div class="stage__tag" aria-hidden="true"><span><b>LARP</b> <b>FOR</b> <b>LIFE</b></span></div>
 <div class="stage__mascot"><canvas id="glass" aria-label="The HYPTHRY mascot behind moving fluted glass. Move your pointer over it to clear the glass, tap to send a pulse." role="img"></canvas><img class="stage__still" src="assets/img/coffee-card.webp" alt="The HYPTHRY mascot behind fluted glass" width="1080" height="1350"></div>
-<div class="stage__brand"><img src="assets/img/logo-stack.svg" alt="HYPTHRY" width="440" height="206"><span class="stage__say">/ Hype theory /</span></div>
+<div class="stage__brand"><img src="assets/img/logo-stack.svg" alt="HYPTHRY" width="440" height="206"><span class="stage__say" data-k="hero_subline">/ Hype theory /</span></div>
 <a class="stage__next" id="next-drop" href="#drops"><span class="mono">Next drop</span><strong id="next-name">Afterglow</strong><span id="next-meta">Sat 19 Dec · FUKU Coffee</span></a>
-<p class="stage__hint mono" aria-hidden="true">Move over the glass · tap for a pulse</p>
+<p class="stage__hint mono" aria-hidden="true" data-k="hero_hint">Move over the glass · tap for a pulse</p>
 </header>
 <main>
 <section class="wrap" id="drops" aria-labelledby="drops-title">
-<div class="sec-head reveal"><div><div class="kick"><div class="kick__row mono"><span class="n">01</span><span class="l">Drops</span></div><div class="hline"></div></div><h2 id="drops-title">Next drop.</h2></div><p>Everything announced and on sale right now. Members get pre-sale first.</p></div>
+<div class="sec-head reveal"><div><div class="kick"><div class="kick__row mono"><span class="n">01</span><span class="l">Drops</span></div><div class="hline"></div></div><h2 id="drops-title">Next drop.</h2></div><p data-k="drops_text">Everything announced and on sale right now. Members get pre-sale first.</p></div>
 <div id="feature" class="reveal"></div>
 <div class="cards cards--drops" id="drops-grid" hidden></div>
 </section>
-<section class="wrap" id="formats" aria-labelledby="formats-title" style="padding-top:0">
-<div class="sec-head reveal"><div><div class="kick"><div class="kick__row mono"><span class="n">02</span><span class="l">Formats</span></div><div class="hline"></div></div><h2 id="formats-title">Three frequencies. One crowd.</h2></div><p>Each format has its own look, its own sound and its own drops.</p></div>
+<section class="wrap" id="formats" data-show="formats" aria-labelledby="formats-title" style="padding-top:0">
+<div class="sec-head reveal"><div><div class="kick"><div class="kick__row mono"><span class="n">02</span><span class="l">Formats</span></div><div class="hline"></div></div><h2 id="formats-title" data-k="formats_title">Three frequencies. One crowd.</h2></div><p data-k="formats_text">Each format has its own look, its own sound and its own drops.</p></div>
 <div class="cards cards--formats reveal">
-<a class="card" data-format="Rave" href="#join"><div class="card__art"><img src="assets/img/rave-card.webp" alt="" loading="lazy" width="1080" height="1350"><span class="tag mono">Coming soon</span></div><div class="card__body"><h3>Rave</h3><p>Lights down, lasers up. Day or night, every HYPTHRY party lives here.</p></div></a>
-<a class="card" data-format="Boiler Room" href="#join"><div class="card__art"><img src="assets/img/boiler-card.webp" alt="" loading="lazy" width="1080" height="1350"><span class="tag mono">Coming soon</span></div><div class="card__body"><h3>Boiler Room</h3><p>One booth, one camera, the crowd all around it.</p></div></a>
-<a class="card" data-format="Movement" href="#join"><div class="card__art"><img src="assets/img/movement-card.webp" alt="" loading="lazy" width="1080" height="1350"><span class="tag mono">Coming soon</span></div><div class="card__body"><h3>Movement</h3><p>HYPTHRY, but you sweat. Format in the works: tell us what you want.</p></div></a>
+<a class="card" data-format="Rave" data-show="rave" href="#join"><div class="card__art"><img src="assets/img/rave-card.webp" alt="" loading="lazy" width="1080" height="1350"><span class="tag mono" data-k="rave_status" data-auto>Coming soon</span></div><div class="card__body"><h3>Rave</h3><p data-k="rave_text">Lights down, lasers up. Day or night, every HYPTHRY party lives here.</p></div></a>
+<a class="card" data-format="Boiler Room" data-show="boiler" href="#join"><div class="card__art"><img src="assets/img/boiler-card.webp" alt="" loading="lazy" width="1080" height="1350"><span class="tag mono" data-k="boiler_status" data-auto>Coming soon</span></div><div class="card__body"><h3>Boiler Room</h3><p data-k="boiler_text">One booth, one camera, the crowd all around it.</p></div></a>
+<a class="card" data-format="Movement" data-show="movement" href="#join"><div class="card__art"><img src="assets/img/movement-card.webp" alt="" loading="lazy" width="1080" height="1350"><span class="tag mono" data-k="movement_status" data-auto>Coming soon</span></div><div class="card__body"><h3>Movement</h3><p data-k="movement_text">HYPTHRY, but you sweat. Format in the works: tell us what you want.</p></div></a>
 </div></section>
-<section class="join reveal" id="join" aria-labelledby="join-title">
+<section class="join reveal" id="join" data-show="join" aria-labelledby="join-title">
 <div class="beams beams--sweep" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="join__inner">
-<div class="join__copy"><div class="kick"><div class="kick__row mono"><span class="n">03</span><span class="l">Join</span></div><div class="hline"></div></div><h2 id="join-title">Join the frequency.</h2><p>Members hear about every drop first and get pre-sale before passes go public.</p>
+<div class="join__copy"><div class="kick"><div class="kick__row mono"><span class="n">03</span><span class="l">Join</span></div><div class="hline"></div></div><h2 id="join-title" data-k="join_title">Join the frequency.</h2><p data-k="join_text">Members hear about every drop first and get pre-sale before passes go public.</p>
 <div class="join__perks mono"><span>Early access</span><span>·</span><span>Pre-sale</span><span>·</span><span>Secret locations</span></div>
 <div class="join__pass"><div class="pass" style="--w:230px" aria-hidden="true"><div class="pass__card"><div class="pass__band"></div><div class="pass__line"></div><span class="pass__h pass__h--a">H</span><span class="pass__h pass__h--b">H</span>
 <svg class="pass__coin" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="7"/><circle cx="50" cy="50" r="20" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2.5"/><circle cx="50" cy="50" r="7" fill="#fff"/></svg>
@@ -67,17 +67,17 @@
 <p class="status" role="status" aria-live="polite"></p>
 <a class="wa" data-link="whatsapp" href="#">Or follow the HYPTHRY channel on WhatsApp →</a>
 </form></div></section>
-<section class="wrap about" id="about" aria-labelledby="about-title">
+<section class="wrap about" id="about" data-show="about" aria-labelledby="about-title">
 <div class="about__art reveal"><img src="assets/img/boiler-card.webp" alt="The HYPTHRY mascot drawn in fine white lines, rising through lines of sound" loading="lazy" width="1080" height="1350"></div>
-<div class="reveal"><div class="kick"><div class="kick__row mono"><span class="n">04</span><span class="l">About</span></div><div class="hline"></div></div><p class="big" id="about-title">Culture. Community.<br>Good times. <span>A higher frequency.</span></p>
-<p class="small">HYPTHRY is a Bengaluru collective throwing nights that feel different: raves, boiler rooms and whatever comes next. Come for the sound, stay for the people.</p>
+<div class="reveal"><div class="kick"><div class="kick__row mono"><span class="n">04</span><span class="l">About</span></div><div class="hline"></div></div><p class="big" id="about-title" data-k="about_title">Culture. Community.<br>Good times. <span>A higher frequency.</span></p>
+<p class="small" data-k="about_text">HYPTHRY is a Bengaluru collective throwing nights that feel different: raves, boiler rooms and whatever comes next. Come for the sound, stay for the people.</p>
 <p class="say mono"><b>HYP·THRY</b> &nbsp;/hype theory/ &nbsp;· &nbsp;n. the standard</p></div>
 </section>
 </main>
 <nav class="rail" aria-label="Sections"><a href="#drops" data-sec="drops"><span class="rail__ticks" aria-hidden="true"></span><span class="rail__l">Drop</span></a><a href="#formats" data-sec="formats"><span class="rail__ticks" aria-hidden="true"></span><span class="rail__l">Formats</span></a><a href="#join" data-sec="join"><span class="rail__ticks" aria-hidden="true"></span><span class="rail__l">Join</span></a><a href="#about" data-sec="about"><span class="rail__ticks" aria-hidden="true"></span><span class="rail__l">About</span></a><a href="partners.html" data-sec="partners"><span class="rail__ticks" aria-hidden="true"></span><span class="rail__l">Partners</span></a></nav>
 <footer class="footer">
 <div class="footer__brand"><img src="assets/img/logo-line.svg" alt="HYPTHRY" width="480" height="75"><div class="mono">/ Hype theory /</div></div>
-<p class="footer__line">Culture. Community. Good times.<br><span>A higher frequency.</span></p>
+<p class="footer__line" data-k="footer_line">Culture. Community. Good times.<br><span>A higher frequency.</span></p>
 <div class="footer__cols">
 <div><a data-link="instagram" href="#">Instagram</a><a data-link="whatsapp" href="#">WhatsApp channel</a></div>
 <div><span class="dim">Venues · Brands · Sponsors</span><a href="partners.html">Host HYPTHRY at your place →</a><a href="partners.html#enquiry">Partner with us →</a></div>
