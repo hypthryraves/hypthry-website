@@ -10,140 +10,147 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function eventUrl(ev) { return root + 'events/event.html?id=' + encodeURIComponent(ev.id); }
   function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
+  function $(id) { return document.getElementById(id); }
+  function visibleTiers(ev) { return (ev.tiers || []).filter(function (t) { return t.status !== 'hidden'; }); }
+  function lineupOf(ev) { return (ev.lineup || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean); }
 
-  /* ---------- looks per format ---------- */
-  var LOOKS = {
-    'coffee rave': { dark: false, word: 'wordmark-ink.svg', art: 'cup', thumbBg: '#f4f0e9' },
-    'rave': { dark: true, word: 'wordmark-chrome.svg', art: 'mascot', thumbBg: '#0a0a0a' },
-    'boiler room': { dark: true, word: 'wordmark-bone.svg', art: 'boiler', thumbBg: '#000' },
-    'movement': { dark: false, word: 'wordmark-ink.svg', art: 'smear', thumbBg: '#dcd6ca' }
-  };
-  function look(ev) { return LOOKS[String(ev.format || '').toLowerCase()] || LOOKS['coffee rave']; }
-  function mascotSvg(cls) { var t = document.getElementById('tpl-mascot'); return t ? t.innerHTML.replace('class="m"', 'class="' + cls + '"') : ''; }
-
-  function heroArt(ev, L) {
-    if (L.art === 'cup') return '<div class="drop__hero" data-spin><img src="' + IMG + 'cup-vinyl.webp" alt="A coffee cup seen from above; the coffee is a spinning vinyl record with the HYPTHRY mascot on its label" width="1400" height="1400"></div>' +
-      '<img class="float float--desk" data-depth="1.2" data-rot="-20" src="' + IMG + 'chrome-silver-1.webp" alt="" style="left:7%;top:330px;width:190px">' +
-      '<img class="float float--desk" data-depth="-0.8" data-rot="30" src="' + IMG + 'chrome-irid-2.webp" alt="" style="right:6%;top:20px;width:160px">' +
-      '<img class="float" data-depth="1.8" src="' + IMG + 'sparkle-single.svg" alt="" style="right:22%;top:380px;width:64px;filter:invert(1)">' +
-      '<img class="float" data-depth="-1.4" src="' + IMG + 'sparkle-single.svg" alt="" style="left:24%;top:40px;width:40px;filter:invert(1)">';
-    if (L.art === 'mascot') return '<img class="drop__bg" src="' + IMG + 'light-sheet-purple.webp" alt="">' + mascotSvg('drop__mascot') +
-      '<img class="float float--desk" data-depth="1.4" data-rot="24" src="' + IMG + 'chrome-irid-1.webp" alt="" style="left:6%;top:300px;width:200px">' +
-      '<img class="float float--desk" data-depth="-0.9" src="' + IMG + 'chrome-irid-2.webp" alt="" style="right:7%;top:10px;width:170px">' +
-      '<img class="float" data-depth="2" src="' + IMG + 'sparkle-single.svg" alt="" style="right:24%;top:400px;width:56px">';
-    if (L.art === 'boiler') return '<div class="drop__hero drop__hero--boiler"><img src="' + IMG + 'tunnel-white.svg" alt="" class="tunnel"><img src="' + IMG + 'mascot-contour-red.webp" alt="HYPTHRY mascot drawn in red contour lines" class="contour"></div>' +
-      '<img class="float" data-depth="2" src="' + IMG + 'sparkle-single.svg" alt="" style="right:20%;top:380px;width:56px">';
-    return '<div class="drop__hero drop__hero--wide"><img src="' + IMG + 'mascot-smear.webp" alt="HYPTHRY mascot with motion blur"></div>' +
-      '<img class="float" data-depth="1.6" src="' + IMG + 'sparkle-single.svg" alt="" style="right:22%;top:380px;width:56px;filter:invert(1)">';
+  /* ---------- artwork per format: Rave = lasers · Boiler Room = live camera · Movement = speed trails (old 'Coffee Rave' rows count as Rave) ---------- */
+  var ART = { 'rave': 'rave', 'coffee rave': 'rave', 'boiler room': 'boiler', 'movement': 'movement' };
+  function artKey(ev) { return ART[String(ev && ev.format || '').toLowerCase()] || 'rave'; }
+  function art(ev, size) { return IMG + artKey(ev) + '-' + size + '.webp'; }
+  function setHeroArt(ev) {
+    var pic = document.querySelector('#hero .hero__art'); if (!pic || !ev) return;
+    var src = pic.querySelector('source'), img = pic.querySelector('img');
+    if (src) src.srcset = art(ev, 'tall');
+    if (img) img.src = art(ev, 'wide');
   }
+  var BEAMS = '<div class="beams beams--sweep" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>';
 
-  function ctaFor(ev, tiers) {
-    var vis = tiers.filter(function (t) { return t.status !== 'hidden'; });
-    var allSold = vis.length > 0 && vis.every(function (t) { return t.status === 'sold out'; });
+  /* ---------- status + call to action ---------- */
+  function allSold(ev) { var v = visibleTiers(ev); return v.length > 0 && v.every(function (t) { return t.status === 'sold out'; }); }
+  function statusPill(ev) {
+    if (ev.status === 'sold out' || allSold(ev)) return 'Sold out';
+    if (ev.status === 'on sale') return 'On sale';
+    if (ev.status === 'past') return 'Ended';
+    return 'Announced';
+  }
+  function ctaFor(ev) {
     var join = root + 'index.html#join';
     if (ev.status === 'past') return { href: join, label: 'Get the next one', note: 'This drop has ended', ext: false, cls: 'is-muted' };
-    if (ev.status === 'sold out' || allSold) return { href: join, label: 'Join the waitlist', note: 'Sold out', ext: false, cls: 'is-sold' };
-    var url = safeUrl(ev.ticket_url);
-    if (ev.status === 'on sale' && url) return { href: url, label: 'Get tickets', note: 'Secure checkout', ext: true, cls: '' };
-    return { href: join, label: 'Get early access', note: 'Tickets soon · members first', ext: false, cls: '' };
+    if (ev.status === 'sold out' || allSold(ev)) return { href: join, label: 'Join the waitlist', note: 'Sold out', ext: false, cls: 'is-sold' };
+    if (ev.status === 'on sale') {
+      var url = safeUrl(ev.ticket_url);
+      if (url) return { href: url, label: 'Get passes', note: 'Secure checkout', ext: true, cls: '' };
+      var dm = safeUrl(C.DM_URL) || safeUrl(C.INSTAGRAM_URL);
+      if (dm) return { href: dm, label: 'DM to book', note: 'Passes in our DMs', ext: true, cls: '' };
+    }
+    return { href: join, label: 'Get early access', note: 'Passes soon · members first', ext: false, cls: '' };
+  }
+  function ctaLink(cta) {
+    return '<a class="cta ' + cta.cls + '" href="' + esc(cta.href) + '"' + (cta.ext ? ' target="_blank" rel="noopener"' : '') + '><strong>' + esc(cta.label) + '</strong><span>' + esc(cta.note) + ' →</span></a>';
   }
 
-  function ticketbar(ev, headingTag) {
-    var tiers = (ev.tiers || []).filter(function (t) { return t.status !== 'hidden'; });
-    var cta = ctaFor(ev, tiers);
-    var where = [ev.date, ev.time, [ev.venue, ev.area].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  /* ---------- passes (tiers + price + button) ---------- */
+  function ticketsHtml(ev) {
+    var tiers = visibleTiers(ev);
     var tierHtml = tiers.length ? tiers.map(function (t, i) {
       var sold = t.status === 'sold out';
-      return '<button type="button" class="tier' + (sold ? ' is-sold' : '') + '" data-i="' + i + '"' + (sold ? ' disabled aria-disabled="true"' : '') + ' aria-pressed="false">' + esc(t.tier) + (sold ? ' <span>Sold out</span>' : '') + '</button>';
-    }).join('') : '<span class="tb-empty">Tiers announced soon</span>';
-    return '<div class="ticketbar" data-event="' + esc(ev.id) + '">' +
-      '<div class="tb-card tb-event"><div class="mono">' + esc(ev.drop) + (ev.status === 'sold out' ? ' · Sold out' : '') + '</div><' + headingTag + '>' + esc(ev.name) + '</' + headingTag + '><p>' + esc(where) + '</p></div>' +
-      '<div class="tb-card tb-tiers"><div class="mono" id="tl-' + esc(ev.id) + '">Select tier</div><div class="tiers" role="group" aria-labelledby="tl-' + esc(ev.id) + '">' + tierHtml + '</div></div>' +
-      '<div class="tb-card tb-price"><div class="mono">Price</div><strong data-price>—</strong></div>' +
-      '<a class="tb-cta ' + cta.cls + '" href="' + esc(cta.href) + '"' + (cta.ext ? ' target="_blank" rel="noopener"' : '') + '><span class="mono">' + esc(cta.note) + '</span><strong>' + esc(cta.label) + ' <span aria-hidden="true">→</span></strong></a>' +
-      '</div>';
+      return '<button type="button" class="tier' + (sold ? ' is-sold' : '') + '" data-i="' + i + '"' + (sold ? ' disabled aria-disabled="true"' : '') + ' aria-pressed="false">' + esc(t.tier) + ' <small>' + (sold ? 'Sold out' : esc(t.price || '')) + '</small></button>';
+    }).join('') : '<span class="tb-empty">Passes announced soon</span>';
+    return '<div class="tickets" data-event="' + esc(ev.id) + '">' +
+      '<div class="tickets__top"><div><div class="mono" style="color:var(--muted)" id="tl-' + esc(ev.id) + '">Choose your pass</div></div><div class="tickets__price" data-price aria-live="polite">—</div></div>' +
+      '<div class="tiers" role="group" aria-labelledby="tl-' + esc(ev.id) + '">' + tierHtml + '</div>' +
+      ctaLink(ctaFor(ev)) + '</div>';
   }
-  function wireTicketbar(bar, ev) {
-    var tiers = (ev.tiers || []).filter(function (t) { return t.status !== 'hidden'; });
-    var btns = [].slice.call(bar.querySelectorAll('.tier')); var priceEl = bar.querySelector('[data-price]');
+  function wireTickets(box, ev) {
+    if (!box) return;
+    var tiers = visibleTiers(ev);
+    var btns = [].slice.call(box.querySelectorAll('.tier')); var priceEl = box.querySelector('[data-price]');
     function pick(i) {
       btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-i') === String(i) ? 'true' : 'false'); });
       var t = tiers[i]; if (priceEl) priceEl.textContent = t ? (t.status === 'sold out' ? 'Sold out' : (t.price || '—')) : '—';
     }
     btns.forEach(function (b) { b.addEventListener('click', function () { pick(+b.getAttribute('data-i')); }); });
     var first = -1; tiers.some(function (t, i) { if (t.status !== 'sold out') { first = i; return true; } });
-    if (first < 0 && tiers.length) { if (priceEl) priceEl.textContent = 'Sold out'; } else pick(first);
+    if (first < 0) { if (priceEl) priceEl.textContent = tiers.length ? 'Sold out' : ''; } else pick(first);
   }
 
-  function renderHero(ev, isEventPage) {
-    var header = document.getElementById('hero'); var body = document.getElementById('hero-body');
-    if (!header || !body || !ev) return;
-    var L = look(ev);
-    header.classList.toggle('is-dark', L.dark);
-    document.body.classList.toggle('page-dark', L.dark && isEventPage);
-    var logo = header.querySelector('.nav__logo img'); if (logo) logo.src = IMG + (L.dark ? 'logo-horizontal-bone.svg' : 'logo-horizontal-ink.svg');
-    var chip = header.querySelector('.chip');
-    if (chip) { chip.textContent = (isEventPage ? ev.drop + ' · ' : 'Next drop · ') + ev.format; chip.href = isEventPage ? '#details' : eventUrl(ev); }
-    var metaL = esc(ev.drop) + '<br>' + esc(ev.tagline || ev.format);
-    var lineup = (ev.lineup || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-    var metaR = (lineup.length ? 'Lineup // ' + lineup.map(esc).join(' · ') : 'Lineup dropping soon') + '<br>' + esc(ev.area || 'Bangalore');
-    body.innerHTML = (L.dark && L.art === 'mascot' ? '<img class="drop__hud" src="' + IMG + 'hud.webp" alt="">' : '') +
-      '<div class="drop__stage">' +
-      '<img class="drop__word" src="' + IMG + L.word + '" alt="HYPTHRY">' +
-      (isEventPage ? heroArt(ev, L) : '<a class="drop__link" href="' + eventUrl(ev) + '" aria-label="' + esc(ev.name) + ' — see the drop">' + heroArt(ev, L) + '</a>') +
-      '<div class="drop__meta drop__meta--l mono">' + metaL + '</div>' +
-      '<div class="drop__meta drop__meta--r mono">' + metaR + '</div>' +
-      '</div>' + ticketbar(ev, isEventPage ? 'h1' : 'h2');
-    wireTicketbar(body.querySelector('.ticketbar'), ev);
+  /* ---------- home ---------- */
+  function featureHtml(ev) {
+    var when = [ev.date, ev.time].filter(Boolean).join(' · ') || 'Date dropping soon';
+    var where = [ev.venue, ev.area].filter(Boolean).join(', ') || 'Venue dropping soon';
+    var lineup = lineupOf(ev);
+    return '<article class="feature">' +
+      '<a class="feature__art" href="' + eventUrl(ev) + '" aria-label="' + esc(ev.name) + ': see the drop"><img src="' + art(ev, 'card') + '" alt="' + esc(ev.name) + ' artwork: the HYPTHRY mascot" loading="lazy"><img class="feature__logo" src="' + IMG + 'logo-line.svg" alt=""><span class="feature__date mono"><span>' + esc(ev.drop || ev.format) + '</span><span>' + esc(ev.date || '') + '</span></span></a>' +
+      '<div class="feature__body">' + BEAMS +
+      '<div class="mono feature__kicker">' + esc([ev.drop, ev.format].filter(Boolean).join(' · ')) + '</div>' +
+      '<h3 class="display feature__name">' + esc(ev.name) + '</h3>' +
+      (ev.tagline ? '<p class="feature__tag">' + esc(ev.tagline) + '</p>' : '') +
+      '<dl class="facts"><div><dt>When</dt><dd>' + esc(when) + '</dd></div><div><dt>Where</dt><dd>' + esc(where) + '</dd></div>' +
+      '<div><dt>Lineup</dt><dd>' + (lineup.length ? lineup.map(esc).join(' · ') : 'Dropping soon') + '</dd></div>' +
+      (ev.info ? '<div><dt>Good to know</dt><dd>' + esc(ev.info) + '</dd></div>' : '') + '</dl>' +
+      ticketsHtml(ev) +
+      '<a class="more" href="' + eventUrl(ev) + '">Full details →</a>' +
+      '</div></article>';
   }
-
-  function thumb(ev) {
-    var L = look(ev);
-    if (L.art === 'cup') return '<img src="' + IMG + 'cup-vinyl.webp" alt="" loading="lazy" style="width:92%;height:92%;object-fit:contain">';
-    if (L.art === 'mascot') return '<img src="' + IMG + 'mascot-liquify.webp" alt="" loading="lazy" style="width:70%;height:80%;object-fit:contain">';
-    if (L.art === 'boiler') return '<img src="' + IMG + 'tunnel-white.svg" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><img src="' + IMG + 'mascot-contour-red.webp" alt="" loading="lazy" style="position:relative;width:62%;height:70%;object-fit:contain">';
-    return '<img src="' + IMG + 'mascot-smear.webp" alt="" loading="lazy" style="width:120%;max-width:none;height:70%;object-fit:contain">';
+  function cardHtml(ev) {
+    var live = ev.status === 'on sale' && !allSold(ev);
+    return '<a class="card' + (live ? ' is-live' : '') + '" href="' + eventUrl(ev) + '"><div class="card__art"><img src="' + art(ev, 'card') + '" alt="" loading="lazy"><span class="tag mono">' + esc(statusPill(ev)) + '</span></div>' +
+      '<div class="card__body"><div class="mono">' + esc([ev.drop, ev.format].filter(Boolean).join(' · ')) + '</div><h3>' + esc(ev.name) + '</h3><p>' + esc([ev.date, ev.venue].filter(Boolean).join(' · ')) + '</p></div></a>';
   }
-  function statusPill(ev) {
-    var vis = (ev.tiers || []).filter(function (t) { return t.status !== 'hidden'; });
-    if (ev.status === 'sold out' || (vis.length && vis.every(function (t) { return t.status === 'sold out'; }))) return 'Sold out';
-    if (ev.status === 'on sale') return 'On sale';
-    if (ev.status === 'past') return 'Ended';
-    return 'Announced';
-  }
-  function renderDrops(events) {
-    var grid = document.getElementById('drops-grid'); if (!grid) return;
+  function renderHome(events, featured) {
+    setHeroArt(featured);
+    var nx = $('next-drop');
+    if (nx && featured) {
+      nx.href = eventUrl(featured);
+      $('next-name').textContent = featured.name;
+      $('next-meta').textContent = [featured.date, featured.venue].filter(Boolean).join(' · ') || statusPill(featured);
+      nx.querySelector('.mono').textContent = statusPill(featured) === 'On sale' ? 'On sale now' : 'Next drop';
+    }
+    var chip = document.querySelector('.nav .chip'); if (chip && featured) { chip.textContent = 'Next drop'; chip.href = eventUrl(featured); }
     var list = events.filter(function (e) { return e.status !== 'past' && e.status !== 'hidden'; });
-    var sec = document.getElementById('drops'); if (sec) sec.hidden = list.length === 0;
-    grid.innerHTML = list.map(function (ev) {
-      var L = look(ev);
-      return '<a class="fcard" href="' + eventUrl(ev) + '"><div class="fcard__art" style="background:' + L.thumbBg + ';color:' + (L.dark ? '#ede8de' : '#151515') + '">' + thumb(ev) +
-        '<span class="tag mono">' + esc(statusPill(ev)) + '</span></div><div class="mono" style="color:var(--muted)">' + esc(ev.drop) + ' · ' + esc(ev.format) + '</div><h3>' + esc(ev.name) + '</h3><p>' +
-        esc([ev.date, ev.venue].filter(Boolean).join(' · ')) + '</p></a>';
-    }).join('');
+    var sec = $('drops'); if (sec) sec.hidden = list.length === 0;
+    var title = $('drops-title');
+    if (title && featured) title.textContent = statusPill(featured) === 'On sale' ? 'On sale now.' : statusPill(featured) === 'Sold out' ? 'Sold out. Next one soon.' : 'Next drop.';
+    var feat = $('feature');
+    if (feat && featured) { feat.innerHTML = featureHtml(featured); wireTickets(feat.querySelector('.tickets'), featured); }
+    var grid = $('drops-grid');
+    if (grid) { var rest = list.filter(function (e) { return !featured || e.id !== featured.id; }); grid.innerHTML = rest.map(cardHtml).join(''); grid.hidden = !rest.length; }
   }
   function renderFormats(events) {
     document.querySelectorAll('[data-format]').forEach(function (card) {
       var f = card.getAttribute('data-format').toLowerCase();
-      var ev = events.filter(function (e) { return String(e.format).toLowerCase() === f && e.status !== 'past' && e.status !== 'hidden'; })[0];
+      var ev = events.filter(function (e) { return artKey(e) === artKey({ format: f }) && e.status !== 'past' && e.status !== 'hidden'; })[0];
       var tag = card.querySelector('.tag');
-      if (ev) { card.href = eventUrl(ev); if (tag) tag.textContent = ev.drop + ' · ' + statusPill(ev); }
-      else { card.href = root + 'index.html#join'; if (tag) tag.textContent = f === 'movement' ? 'TBA' : 'Coming soon'; }
+      if (ev) {
+        card.href = eventUrl(ev);
+        if (tag) tag.textContent = statusPill(ev) === 'On sale' ? 'Live · ' + (ev.date || 'on sale') : statusPill(ev);
+        card.classList.toggle('is-live', statusPill(ev) === 'On sale');
+      } else { card.href = root + 'index.html#join'; card.classList.remove('is-live'); if (tag) tag.textContent = f === 'movement' ? 'In the works' : 'Coming soon'; }
     });
   }
-  function renderTicker(featured) {
-    var tr = document.querySelector('.ticker__track'); if (!tr || !featured) return;
-    var s = ['A higher frequency', 'Bangalore', 'Next drop: ' + featured.name, 'Raves', 'Coffee raves', 'Boiler rooms', 'Good times'].join(' · ') + ' · ';
+  function renderTicker(ev) {
+    var tr = document.querySelector('.ticker__track'); if (!tr || !ev) return;
+    var s = ['A higher frequency', 'Bengaluru', 'Next drop: ' + ev.name, 'Raves', 'Boiler rooms', 'Movement', 'Good times'].join(' · ') + ' · ';
     tr.textContent = new Array(7).join(s);
   }
-  function renderDetails(ev) {
-    var set = function (id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; };
+
+  /* ---------- event page ---------- */
+  function renderEvent(ev) {
+    setHeroArt(ev);
+    var set = function (id, html) { var el = $(id); if (el) el.innerHTML = html; };
+    var when = [ev.date, ev.time].filter(Boolean);
+    set('ev-kicker', esc([ev.drop, ev.format].filter(Boolean).join(' · ')));
+    set('ev-name', esc(ev.name));
+    set('ev-tag', esc(ev.tagline || ''));
+    set('ev-side', '<p>' + esc(when.join(' · ') || 'Date dropping soon') + '<br>' + esc([ev.venue, ev.area].filter(Boolean).join(', ') || 'Venue dropping soon') + '</p><div class="btns"><a class="btn btn--fill" href="#passes">' + (statusPill(ev) === 'On sale' ? 'Get passes' : 'Passes') + '</a><a class="btn" href="#details">Details</a></div>');
     set('ev-when', esc(ev.date || 'Date dropping soon') + (ev.time ? '<br>' + esc(ev.time) : ''));
     set('ev-where', esc(ev.venue || 'Venue dropping soon') + (ev.area ? '<br>' + esc(ev.area) : ''));
     set('ev-info', esc(ev.info || 'More details soon'));
-    var lineup = (ev.lineup || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-    set('ev-lineup', lineup.length ? lineup.map(esc).join('<br>') : 'Dropping<br>soon');
-    set('ev-tagline', esc(ev.tagline || ''));
+    var lineup = lineupOf(ev);
+    set('ev-lineup', lineup.length ? lineup.map(esc).join('<br>') : 'Dropping soon');
+    var box = $('ev-tickets'); if (box) { box.innerHTML = ticketsHtml(ev); wireTickets(box.querySelector('.tickets'), ev); }
+    var chip = document.querySelector('.nav .chip'); if (chip) { chip.textContent = statusPill(ev); chip.href = '#passes'; }
     document.title = ev.name + ' — HYPTHRY';
   }
 
@@ -157,9 +164,9 @@
     if (page === 'event') {
       var m = location.search.match(/[?&]id=([^&]+)/); var id = m ? decodeURIComponent(m[1]) : '';
       var ev = events.filter(function (e) { return e.id === id; })[0] || featured;
-      renderHero(ev, true); renderDetails(ev); renderTicker(ev);
+      renderEvent(ev); renderTicker(ev);
     } else if (page === 'home') {
-      renderHero(featured, false); renderDrops(events); renderFormats(events); renderTicker(featured);
+      renderHome(events, featured); renderFormats(events); renderTicker(featured);
     } else { renderFormats(events); }
   }
   function store(json) { try { localStorage.setItem('hy-events', json); } catch (_) {} }
@@ -187,55 +194,151 @@
     if (key === 'email' && C.CONTACT_EMAIL) { a.href = 'mailto:' + C.CONTACT_EMAIL; a.textContent = C.CONTACT_EMAIL; }
   });
 
-  /* ---------- mobile menu ---------- */
-  var menuBtn = document.querySelector('.nav__menu');
-  if (menuBtn) menuBtn.addEventListener('click', function () {
-    var nav = menuBtn.closest('.nav'); var open = nav.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
+  /* ---------- reveal on scroll ---------- */
+  var rev = [].slice.call(document.querySelectorAll('.reveal'));
+  if (!reduce && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    rev.forEach(function (el) { io.observe(el); });
+  } else rev.forEach(function (el) { el.classList.add('is-in'); });
 
-  /* ---------- parallax floats, vinyl spin, mascot eyes (query live: hero re-renders) ---------- */
-  var mx = 0, my = 0, sy = window.scrollY, ticking = false;
-  function frame() {
-    ticking = false;
-    document.querySelectorAll('[data-depth]').forEach(function (el) {
-      var d = parseFloat(el.getAttribute('data-depth')); var r = el.getAttribute('data-rot') || 0;
-      el.style.transform = 'translate(' + (mx * d * 30).toFixed(1) + 'px,' + (my * d * 20 - sy * d * 0.25).toFixed(1) + 'px) rotate(' + r + 'deg)';
-    });
-    var spin = document.querySelector('[data-spin]');
-    if (spin) spin.style.transform = 'translateX(-50%) rotate(' + (-12 + sy * 0.25).toFixed(1) + 'deg)';
-  }
-  function ask() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
-  function look2(x, y) {
-    var m = document.querySelector('.drop__mascot'); if (!m) return;
-    var eyes = m.querySelector('.eyes'); var r = m.getBoundingClientRect();
-    var cx = r.left + r.width / 2, cy = r.top + r.height * .58;
-    var dx = Math.max(-1, Math.min(1, (x - cx) / (window.innerWidth / 2))), dy = Math.max(-1, Math.min(1, (y - cy) / (window.innerHeight / 2)));
-    eyes.setAttribute('transform', 'translate(' + (dx * 34).toFixed(1) + ' ' + (dy * 22).toFixed(1) + ')');
-  }
-  if (!reduce) {
-    window.addEventListener('mousemove', function (e) { mx = e.clientX / window.innerWidth - .5; my = e.clientY / window.innerHeight - .5; ask(); look2(e.clientX, e.clientY); });
-    window.addEventListener('scroll', function () { sy = window.scrollY; ask(); }, { passive: true });
-    window.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (t) look2(t.clientX, t.clientY); }, { passive: true });
-    if (!window.matchMedia('(hover: hover)').matches) {
-      (function wander(t) { var m = document.querySelector('.drop__mascot .eyes'); if (m) { var s = t / 1000; m.setAttribute('transform', 'translate(' + (Math.sin(s * .9) * 26).toFixed(1) + ' ' + (Math.sin(s * 1.7) * 10).toFixed(1) + ')'); } requestAnimationFrame(wander); })(0);
-    }
-    frame();
-  }
-
-  /* ---------- signal-band page transitions ---------- */
+  /* ---------- light-beam page transitions ---------- */
   var wipe = document.createElement('div'); wipe.className = 'wipe'; wipe.setAttribute('aria-hidden', 'true');
-  var band = document.createElement('img'); band.src = IMG + 'band-violet.webp'; band.alt = ''; wipe.appendChild(band);
   document.body.appendChild(wipe);
   var arrived = false; try { arrived = !!sessionStorage.getItem('hy-wipe'); sessionStorage.removeItem('hy-wipe'); } catch (_) {}
-  if (!reduce && arrived) { wipe.className = 'wipe out'; setTimeout(function () { wipe.className = 'wipe'; }, 600); }
+  if (!reduce && arrived) { wipe.className = 'wipe out'; setTimeout(function () { wipe.className = 'wipe'; }, 700); }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a'); if (!a || reduce || e.defaultPrevented) return;
     var href = a.getAttribute('href') || '';
-    if (a.target === '_blank' || href.charAt(0) === '#' || (href.indexOf('#') > -1 && a.pathname === location.pathname) || /^(mailto|tel|https?):/.test(href) || e.metaKey || e.ctrlKey) return;
+    if (a.target === '_blank' || href.charAt(0) === '#' || (href.indexOf('#') > -1 && a.pathname === location.pathname) || /^(mailto|tel|https?):/.test(href) || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); try { sessionStorage.setItem('hy-wipe', '1'); } catch (_) {}
-    wipe.className = 'wipe in'; setTimeout(function () { location.href = a.href; }, 430);
+    wipe.className = 'wipe in'; setTimeout(function () { location.href = a.href; }, 420);
   });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) wipe.className = 'wipe'; });
+
+
+  /* ---------- frequency rail: ticks fill as you scroll, the section you're in lights up ---------- */
+  var rail = document.querySelector('.rail');
+  if (rail) {
+    var links = [].slice.call(rail.querySelectorAll('a'));
+    var perGroup = window.innerWidth < 600 ? 6 : 9, ticks = [];
+    links.forEach(function (a) {
+      var box = a.querySelector('.rail__ticks');
+      for (var i = 0; i < perGroup; i++) { var t = document.createElement('i'); t.style.setProperty('--i', i); box.appendChild(t); ticks.push(t); }
+    });
+    var secs = links.map(function (a) { var id = a.getAttribute('data-sec'); return document.getElementById(id) && page === 'home' ? document.getElementById(id) : null; });
+    var energy = 0, lastY = window.scrollY, raf = 0;
+    function railFrame(ts) {
+      raf = 0;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var frac = page === 'home' && max > 0 ? Math.min(1, window.scrollY / max) : (page === 'partners' ? 1 : 0);
+      var lit = Math.round(frac * ticks.length);
+      ticks.forEach(function (t, i) {
+        var wave = Math.abs(Math.sin(i * .62 + ts / 140));
+        t.style.setProperty('--h', (4 + (i < lit ? 4 : 0) + wave * 13 * energy).toFixed(1) + 'px');
+        t.classList.toggle('on', i < lit);
+      });
+      var active = -1;
+      secs.forEach(function (el, i) { if (el && el.getBoundingClientRect().top < window.innerHeight * .45) active = i; });
+      links.forEach(function (a, i) { a.classList.toggle('is-active', i === active); });
+      energy *= .9;
+      if (energy > .02 && !reduce) raf = requestAnimationFrame(railFrame);
+    }
+    function kick() { var y = window.scrollY; energy = Math.min(1, energy + Math.abs(y - lastY) / 120); lastY = y; if (!raf) raf = requestAnimationFrame(railFrame); }
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', kick);
+    railFrame(0);
+  }
+
+  /* ---------- stage: fit "LARP FOR LIFE" across the screen, drift it with the pointer ---------- */
+  var stage = document.querySelector('.stage');
+  var tagEl = document.querySelector('.stage__tag span');
+  function fitTag() {
+    if (!tagEl || !stage) return;
+    tagEl.style.fontSize = '100px';
+    var w = tagEl.getBoundingClientRect().width || 1;
+    tagEl.style.fontSize = Math.min(260, 100 * stage.clientWidth * .94 / w).toFixed(1) + 'px';
+  }
+  if (tagEl) { fitTag(); window.addEventListener('resize', fitTag); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTag); }
+
+  /* ---------- the glass mascot (WebGL): ribs drift, a clear lens follows you, a tap sends a pulse ---------- */
+  var cv = document.getElementById('glass');
+  if (cv && stage) (function () {
+    var gl = null;
+    try { gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false }); } catch (_) {}
+    if (!gl) { stage.classList.add('no-gl'); return; }
+    var VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+    var FS = [
+      'precision mediump float;varying vec2 v;uniform sampler2D T;uniform vec2 R,M,C;uniform float t,L,S,P,N;',
+      'vec4 tx(vec2 q){if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return vec4(0.);return texture2D(T,q);}',
+      'void main(){',
+      ' vec2 a=vec2(R.x/R.y,1.);',
+      ' float x=v.x*N, id=floor(x), lc=fract(x)-.5;',
+      ' float lens=L*(1.-smoothstep(.02,.34,length((v-M)*a)));',
+      ' float dc=length((v-C)*a), r=P*.95;',
+      ' float shock=P<1.6?exp(-pow((dc-r)*10.,2.))*(1.-P/1.6):0.;',
+      ' float amt=(1.-lens)*(.75+S*1.6)+shock*1.4;',
+      ' float wv=sin(v.y*8.5+t*.9+id*.55)*.02+sin(v.y*21.-t*1.25+id*1.3)*.006;',
+      ' vec2 q=vec2(v.x+(lc*1.55/N+wv)*amt, v.y+sin(v.x*13.+t*.55)*.006*amt);',
+      ' float ca=.0045*amt+shock*.01;',
+      ' vec4 cr=tx(q+vec2(ca,0.)), cg=tx(q), cb=tx(q-vec2(ca,0.));',
+      ' vec4 c=vec4(cr.r,cg.g,cb.b,max(cg.a,max(cr.a,cb.a)));',
+      ' float sh=1.-abs(lc)*.55*min(amt,1.);',
+      ' float hl=exp(-pow(lc+.32,2.)/.004)*.14*min(amt,1.);',
+      ' c.rgb=c.rgb*sh+vec3(hl)*c.a;',
+      ' c.rgb*=1.+shock*.9+lens*.12;',
+      ' gl_FragColor=c;}'
+    ].join('\n');
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { stage.classList.add('no-gl'); return; }
+    gl.useProgram(pr);
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ['T', 'R', 'M', 'C', 't', 'L', 'S', 'P', 'N'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    var img = new Image(), ready = false;
+    img.onload = function () {
+      var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      ready = true; size(); go();
+    };
+    img.onerror = function () { stage.classList.add('no-gl'); };
+    img.src = IMG + 'mascot-glass.webp';
+    var mouse = [.5, .42], target = [.5, .42], lens = 0, lensT = 0, click = [.5, .5], pulse = 9, scrollF = 0, hover = false, t0 = performance.now(), lastMove = 0, running = false, visible = true;
+    function size() {
+      var d = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+      cv.width = Math.round(w * d); cv.height = Math.round(h * d); gl.viewport(0, 0, cv.width, cv.height);
+    }
+    window.addEventListener('resize', function () { if (ready) { size(); if (!running) draw(performance.now()); } });
+    function local(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+    function onMove(e) { target = local(e); hover = true; lastMove = performance.now(); lensT = 1; stage.classList.add('touched'); go(); }
+    stage.addEventListener('pointermove', onMove);
+    stage.addEventListener('pointerleave', function () { hover = false; lensT = 0; });
+    cv.addEventListener('pointerdown', function (e) { click = local(e); pulse = 0; stage.classList.add('touched'); go(); });
+    window.addEventListener('scroll', function () { scrollF = Math.min(1, window.scrollY / (window.innerHeight * .9)); go(); }, { passive: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) go(); }).observe(stage);
+    function draw(now) {
+      var t = (now - t0) / 1000;
+      if (!hover || now - lastMove > 2500) {
+        /* when nobody is touching it, the lens wanders slowly on its own */
+        target = [.5 + Math.sin(t * .35) * .22, .45 + Math.sin(t * .5) * .16];
+        lensT = hover ? lensT : (window.matchMedia('(hover: hover)').matches ? .55 : .8);
+      }
+      mouse[0] += (target[0] - mouse[0]) * .12; mouse[1] += (target[1] - mouse[1]) * .12;
+      lens += (lensT - lens) * .08; pulse += 1 / 60;
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1i(U.T, 0); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2f(U.M, mouse[0], mouse[1]); gl.uniform2f(U.C, click[0], click[1]);
+      gl.uniform1f(U.t, t); gl.uniform1f(U.L, lens); gl.uniform1f(U.S, scrollF); gl.uniform1f(U.P, pulse); gl.uniform1f(U.N, cv.clientWidth < 420 ? 22 : 34);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (tagEl && hover) { tagEl.style.setProperty('--px', ((.5 - mouse[0]) * 40).toFixed(1) + 'px'); tagEl.style.setProperty('--py', ((.5 - mouse[1]) * 24).toFixed(1) + 'px'); }
+    }
+    function loop(now) { if (!visible || reduce) { running = false; return; } draw(now); requestAnimationFrame(loop); }
+    function go() { if (!ready) return; if (reduce) { draw(performance.now()); return; } if (!running && visible) { running = true; requestAnimationFrame(loop); } }
+  })();
 
   /* ---------- forms ---------- */
   function post(data) { return fetch(C.SIGNUP_ENDPOINT, { method: 'POST', mode: 'no-cors', body: data }); }
@@ -248,14 +351,14 @@
     status.className = 'status';
     if (!email && !wa) { status.textContent = 'Add an email or a WhatsApp number so we can reach you.'; status.className = 'status err'; return; }
     if (!form.querySelector('[name=consent]').checked) { status.textContent = 'Tick the box so we can message you about drops.'; status.className = 'status err'; return; }
-    if (!C.SIGNUP_ENDPOINT) { status.textContent = 'Sign-ups open very soon — follow us on Instagram meanwhile.'; status.className = 'status err'; return; }
+    if (!C.SIGNUP_ENDPOINT) { status.textContent = 'Sign-ups open very soon. Follow us on Instagram meanwhile.'; status.className = 'status err'; return; }
     var data = new URLSearchParams();
     data.append('name', fd.get('name') || ''); data.append('email', email); data.append('whatsapp', wa);
     data.append('interests', fd.getAll('interests').join(', ')); data.append('page', location.pathname + location.search);
     btn.disabled = true; btn.textContent = 'Tuning in…';
     post(data).then(function () { form.reset(); status.textContent = "You're on the frequency. We'll be in touch before anyone else."; status.className = 'status ok'; })
-      .catch(function () { status.textContent = 'Something glitched — try again in a minute.'; status.className = 'status err'; })
-      .then(function () { btn.disabled = false; btn.textContent = 'Get early access'; });
+      .catch(function () { status.textContent = 'Something glitched. Try again in a minute.'; status.className = 'status err'; })
+      .then(function () { btn.disabled = false; btn.textContent = 'Tune in'; });
   });
   var pform = document.querySelector('#partner-form');
   if (pform) {
@@ -268,13 +371,13 @@
       status.className = 'status';
       if (!name || !org) { status.textContent = 'Add your name and the venue or company name.'; status.className = 'status err'; return; }
       if (!email && !wa) { status.textContent = 'Add an email or a phone number so we can reply.'; status.className = 'status err'; return; }
-      if (!C.SIGNUP_ENDPOINT) { status.textContent = 'Enquiries open soon — email ' + (C.CONTACT_EMAIL || 'us') + ' meanwhile.'; status.className = 'status err'; return; }
+      if (!C.SIGNUP_ENDPOINT) { status.textContent = 'Enquiries open soon. Email ' + (C.CONTACT_EMAIL || 'us') + ' meanwhile.'; status.className = 'status err'; return; }
       var data = new URLSearchParams(); data.append('form', 'partner');
       ['name', 'org', 'kind', 'area', 'message'].forEach(function (k) { data.append(k, fd.get(k) || ''); });
       data.append('email', email); data.append('whatsapp', wa);
       btn.disabled = true; btn.textContent = 'Sending…';
-      post(data).then(function () { pform.reset(); status.textContent = "Thanks — we've got it and will be in touch soon."; status.className = 'status ok'; })
-        .catch(function () { status.textContent = 'Something glitched — try again in a minute.'; status.className = 'status err'; })
+      post(data).then(function () { pform.reset(); status.textContent = "Thanks. We've got it and will be in touch soon."; status.className = 'status ok'; })
+        .catch(function () { status.textContent = 'Something glitched. Try again in a minute.'; status.className = 'status err'; })
         .then(function () { btn.disabled = false; btn.textContent = 'Send enquiry'; });
     });
   }

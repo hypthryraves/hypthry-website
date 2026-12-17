@@ -8,6 +8,7 @@
   WHATSAPP_URL    : your WhatsApp channel link.
   INSTAGRAM_URL   : your Instagram profile.
   CONTACT_EMAIL   : for venues, brands and tables.
+  DM_URL          : where "DM to book" goes when an event is on sale but has no ticket_url.
   FALLBACK        : shown only if the sheet can't be reached (keep roughly in sync, optional).
 */
 window.HYPTHRY = {
@@ -15,16 +16,13 @@ window.HYPTHRY = {
   WHATSAPP_URL: 'https://whatsapp.com/channel/0029Vb97F08Au3aHyxXW2Y3g',
   INSTAGRAM_URL: 'https://instagram.com/hypthry',
   CONTACT_EMAIL: 'hypthry@gmail.com',
+  DM_URL: 'https://ig.me/m/hypthry',
   FALLBACK: {
     events: [
-      { id: 'coffee-rave', status: 'announced', featured: 'yes', drop: 'Drop 001', name: 'Coffee Rave — Vol. 01', format: 'Coffee Rave',
-        date: 'Date dropping soon', time: '', venue: 'Venue dropping soon', area: 'Bangalore', lineup: '', tagline: 'Beats · Brews · Daylight',
-        info: 'One coffee included · Food available', ticket_url: '',
-        tiers: [{ tier: 'Early Bird', price: '₹—', status: 'available' }, { tier: 'General', price: '₹—', status: 'available' }, { tier: 'Table (4)', price: '₹—', status: 'available' }] },
-      { id: 'rave-01', status: 'announced', featured: 'no', drop: 'Drop 002', name: 'Rave — Night One', format: 'Rave',
-        date: 'Date dropping soon', time: '', venue: 'Secret location', area: 'Bangalore', lineup: '', tagline: 'Location revealed 24h before',
-        info: 'Ticket holders get the location 24 hours before', ticket_url: '',
-        tiers: [{ tier: 'Early Bird', price: '₹—', status: 'available' }, { tier: 'General', price: '₹—', status: 'available' }, { tier: 'Table (4)', price: '₹—', status: 'available' }] }
+      { id: 'afterglow', status: 'on sale', featured: 'yes', drop: 'Chapter 01', name: 'Afterglow', format: 'Rave',
+        date: 'Sat 19 Dec', time: '6:00 – 8:30 PM', venue: 'FUKU Coffee', area: 'Kammanahalli, Bengaluru', lineup: '', tagline: 'Larp for Life.',
+        info: 'House + R&B · Open to all ages', ticket_url: '',
+        tiers: [{ tier: 'Solo', price: '₹300', status: 'available' }, { tier: 'Couple', price: '₹550', status: 'available' }] }
     ]
   }
 };
