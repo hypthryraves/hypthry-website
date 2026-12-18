@@ -164,7 +164,6 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1.5px #C24860}
     <div class="seg" id="mkTier"><button type="button" data-v="solo" class="on">Solo · ₹300</button><button type="button" data-v="couple">Couple · ₹550</button></div>
     <label class="lb" for="mkName">Name</label><input id="mkName" autocomplete="off" placeholder="Full name">
     <div id="mkPartnerW" style="display:none"><label class="lb" for="mkPartner">Partner's name</label><input id="mkPartner" autocomplete="off" placeholder="Second person"></div>
-    <label class="lb" for="mkPhone">Phone / WhatsApp</label><input id="mkPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="98xxxxxxxx">
     <span class="lb">Paid by</span>
     <div class="seg" id="mkPay"><button type="button" data-v="cash" class="on">Cash</button><button type="button" data-v="upi">UPI</button></div>
     <div id="mkRefW" style="display:none"><label class="lb" for="mkRef">UPI ref (optional)</label><input id="mkRef" autocomplete="off" placeholder="Last 4–6 digits"></div>
@@ -10407,7 +10406,7 @@ function seg(id,key,after){Array.prototype.forEach.call($(id).querySelectorAll('
 function mkLabel(){$('mkPartnerW').style.display=mk.tier==='couple'?'block':'none';$('mkRefW').style.display=mk.pay==='upi'?'block':'none';
   $('mkGo').textContent='Make pass · ₹'+(mk.tier==='couple'?550:300)+' collected'}
 seg('mkTier','tier',mkLabel);$('mkName').oninput=function(){$('mkErr').textContent=''};seg('mkPay','pay',mkLabel);
-function mkReset(){mk.k=mkKey();['mkName','mkPartner','mkPhone','mkRef'].forEach(function(i){$(i).value=''});$('mkIn').checked=true;$('mkErr').textContent='';
+function mkReset(){mk.k=mkKey();['mkName','mkPartner','mkRef'].forEach(function(i){$(i).value=''});$('mkIn').checked=true;$('mkErr').textContent='';
   $('mkForm').style.display='block';$('mkDone').style.display='none';$('mkGo').disabled=false;mkLabel()}
 $('newBtn').onclick=function(){mkReset();$('make').style.display='block';busy=true;$('mkName').focus()};
 $('closeMake').onclick=function(){$('make').style.display='none';busy=false};
@@ -10415,16 +10414,16 @@ function waNum(p){p=String(p||'').replace(/\D/g,'');if(p.length===10)p='91'+p;re
 $('mkGo').onclick=function(){
   var name=$('mkName').value.trim();if(name.length<2){$('mkErr').textContent='Enter their name';$('mkName').focus();return}
   $('mkGo').disabled=true;$('mkGo').textContent='Making pass…';$('mkErr').textContent='';
-  call({door_api:'create',k:mk.k,name:name,partner:$('mkPartner').value.trim(),phone:$('mkPhone').value.trim(),tier:mk.tier,pay:mk.pay,ref:$('mkRef').value.trim(),checkin:$('mkIn').checked?'1':'0'})
+  call({door_api:'create',k:mk.k,name:name,partner:$('mkPartner').value.trim(),tier:mk.tier,pay:mk.pay,ref:$('mkRef').value.trim(),checkin:$('mkIn').checked?'1':'0'})
   .then(function(r){
     if(r.state==='pin'){lockOut();$('make').style.display='none';return}
     if(!r.ok){$('mkGo').disabled=false;mkLabel();$('mkErr').textContent=r.error||'Could not make the pass. Try again.';return}
     if(r.stats)counts(r.stats);
-    var n=waNum(r.phone),wa='https://wa.me/'+(n||'')+'?text='+encodeURIComponent(r.msg||r.link);
+    var wa='https://wa.me/?text='+encodeURIComponent(r.msg||r.link);
     var qr='https://quickchart.io/qr?size=480&margin=1&text='+encodeURIComponent(r.link);
     $('mkDone').innerHTML='<h2>'+(r.checkedIn?'Let in ✓':'Pass made')+'</h2><p style="margin:0">'+esc(r.name)+' · '+esc(r.tier)+' · ₹'+esc(r.paid)+' '+esc(r.pay)+'</p>'+
       '<img class="qr" alt="Pass QR" src="'+qr+'"><div class="id">'+esc(r.id)+'</div><div class="meta">'+(r.checkedIn?'Checked in · saved to sheet':'Not checked in yet · scan this QR to let them in')+'</div>'+
-      '<a class="btn wa" href="'+wa+'" target="_blank" rel="noopener">Send pass on WhatsApp</a>'+
+      '<a class="btn wa" href="'+wa+'" target="_blank" rel="noopener">Share pass on WhatsApp</a>'+
       '<a class="btn g" href="'+esc(r.link)+'" target="_blank" rel="noopener">Open their pass</a>'+
       '<button class="btn k" id="mkNext">+ Another on-spot pass</button><button class="btn g" id="mkBack">Back to scanner</button>';
     $('mkForm').style.display='none';$('mkDone').style.display='block';
