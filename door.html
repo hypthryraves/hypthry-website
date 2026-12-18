@@ -101,6 +101,14 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1.5px #C24860}
 .it .done{color:#35d07f;font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.14em;text-align:right;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.frac polyline{stroke-dashoffset:0}}
 </style>
+<style>/* guest list: silver card + badge on the result screen */
+.dcard.gl{background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,rgba(0,0,0,.03) 1px 3px),linear-gradient(158deg,#f4f4f6 0%,#c3c4c9 22%,#eeeef1 44%,#a7a8ae 68%,#dedfe3 100%)}
+.dcard.gl .e{color:#8a1029;text-shadow:0 0 8px rgba(255,120,150,.5)}
+.dcard.gl .who{color:#141416}
+.dcard.gl .h{color:rgba(0,0,0,.2);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.dcard .glb{font-family:"Geist Mono",monospace;font-size:10px;letter-spacing:.25em;text-transform:uppercase;background:#0c0c0d;color:#fff;border-radius:999px;padding:4px 10px}
+.glbig{display:inline-block;margin:8px auto 2px;padding:6px 14px;border-radius:999px;background:#f4f4f6;color:#0c0c0d;font-family:"Syncopate",sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -10273,9 +10281,10 @@ function show(r){
   var st=r.state,ic={ok:'✓',used:'✗',invalid:'✗',pin:'!',net:'!'}[st]||'';
   var el=$('res');el.className='s-'+(st||'net');el.style.background='';el.style.display='flex';
   var art='';
+  var gl=/^(gl\b|g\.l\.?|guest)/i.test(String(r.tier||'').trim());
   if(st==='ok'||st==='used'){
     var F=fracture((r.name||'')+(r.event||'')+Date.now()),fy=(F.iy/F.H*100).toFixed(1)+'%';
-    var inner='<div class="dcard"><span class="h h1">H</span><span class="h h2">H</span><div class="e">'+esc(r.event||'HYPTHRY')+'</div>'+COIN+'<div class="who">'+esc(r.name||'')+'</div>'+
+    var inner='<div class="dcard'+(gl?' gl':'')+'">'+(gl?'<div class="glb">★ Guest list</div>':'')+'<span class="h h1">H</span><span class="h h2">H</span><div class="e">'+esc(r.event||'HYPTHRY')+'</div>'+COIN+'<div class="who">'+esc(r.name||'')+'</div>'+
       '<svg class="frac" viewBox="0 0 100 '+F.H+'" preserveAspectRatio="none" aria-hidden="true">'+F.lines.map(function(l){return poly(l.p,'','pathLength="1" style="--d:'+l.d.toFixed(2)+'s;--w:'+l.w+'" ')}).join('')+'</svg></div>';
     var pts=F.seam.map(function(p){return p[0].toFixed(1)+'% '+(p[1]/F.H*100).toFixed(1)+'%'});
     art='<div class="stagecard" style="--fy:'+fy+'"><div class="reveal"><img src="assets/img/mascot-glass.webp" alt=""></div>'+
@@ -10286,7 +10295,7 @@ function show(r){
     art='<div class="glitch">'+bars+'</div>';
   }
   el.innerHTML='<div class="msg"><div class="ic">'+ic+'</div><div class="big">'+esc(r.title||'')+'</div>'+(r.name?'<div class="nm">'+esc(r.name)+'</div>':'')+
-    '<div class="sub">'+esc([r.tier,r.event].filter(Boolean).join(' · '))+(r.sub?'<br>'+esc(r.sub):'')+'</div></div><div class="artw">'+art+'</div>'+
+    (gl&&st==='ok'?'<div class="glbig">★ GUEST LIST</div>':'')+'<div class="sub">'+esc([gl?'Guest list':r.tier,r.event].filter(Boolean).join(' · '))+(r.sub?'<br>'+esc(r.sub):'')+'</div></div><div class="artw">'+art+'</div>'+
     '<div class="foot">'+(r.stats?'Inside '+r.stats.inside+' / '+r.stats.sold+' · ':'')+'tap to continue</div>';
   requestAnimationFrame(function(){requestAnimationFrame(function(){var w=el.querySelector('.artw');if(w)w.classList.add('go')})});
   beep(st==='ok');if(r.stats)counts(r.stats);

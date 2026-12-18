@@ -225,6 +225,23 @@ html,body{overflow-x:clip}
 .stamp{display:none!important}
 @media (prefers-reduced-motion:reduce){.crack .half,.reveal,.reveal img,.seam{transition:none!important}.frac polyline,.seam .g3{animation:none!important;stroke-dashoffset:0!important}.flash{display:none}}
 </style>
+<style>/* ===== guest list: polished silver card, dark engraving, cherry title ===== */
+.pass.gl,.pass.gl.cp{background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,rgba(0,0,0,.03) 1px 3px),linear-gradient(158deg,#f4f4f6 0%,#c3c4c9 22%,#eeeef1 44%,#a7a8ae 68%,#dedfe3 100%)!important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.35),0 34px 90px rgba(0,0,0,.85),0 0 70px rgba(255,255,255,.12)!important}
+.pass.gl:after{background:linear-gradient(160deg,#fff,rgba(255,255,255,.3) 30%,rgba(0,0,0,.12) 60%,#fff)!important}
+.pass.gl .kind,.pass.gl .grid span,.pass.gl .serial,.pass.gl .m{color:#4a4b51!important;text-shadow:0 1px 0 rgba(255,255,255,.6)!important}
+.pass.gl .dt,.pass.gl .tid,.pass.gl .grid b,.pass.gl .box p,.pass.gl .box h2{color:#141416!important;text-shadow:0 1px 0 rgba(255,255,255,.65)!important}
+.pass.gl .ev{color:#8a1029!important;text-shadow:0 0 10px rgba(255,120,150,.55),0 1px 0 rgba(255,255,255,.7)!important}
+.pass.gl .kind{color:#8a1029!important;font-weight:600}
+.pass.gl .adm{background:#0c0c0d!important;color:#fff!important;box-shadow:none!important}
+.pass.gl .st.ok{background:rgba(0,0,0,.06)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)!important;color:#141416!important}
+.pass.gl .st.u{background:rgba(0,0,0,.08)!important;color:#4a4b51!important}
+.pass.gl .grid{border-top:1px solid rgba(0,0,0,.14)!important}
+.pass.gl .eng{color:rgba(0,0,0,.22)!important;text-shadow:0 1px 0 rgba(255,255,255,.7)!important}
+.pass.gl .ft .tag{color:#2a2a2e!important}
+.pass.gl .emb{opacity:.12!important;filter:grayscale(1) brightness(.4)}
+.pass.gl .sheen{background:radial-gradient(ellipse 60% 45% at 30% 0%,rgba(255,255,255,.5),transparent 70%)!important}
+</style>
 </head>
 <body>
 <div class="pw">
@@ -2538,9 +2555,9 @@ var app=document.getElementById('app');
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var COIN='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="7"/><circle cx="50" cy="50" r="20" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2.5"/><circle cx="50" cy="50" r="7" fill="#fff"/></svg>';
 var COINS='<svg class="coin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" fill="none" stroke="#A51A36" stroke-width="9"/><circle cx="50" cy="50" r="18" fill="none" stroke="#A51A36" stroke-width="3"/><circle cx="50" cy="50" r="8" fill="#fff"/></svg>';
-function shell(inner,cp,plain,serial){
-  return '<div class="pass'+(cp?' cp':'')+'"><div class="holo"></div><div class="rings"></div><div class="spec"></div><i class="glint" style="left:14%;top:18%;animation-delay:.2s"></i><i class="glint" style="left:82%;top:34%;animation-delay:1.3s"></i><i class="glint" style="left:22%;top:70%;animation-delay:2.1s"></i><i class="glint" style="left:74%;top:86%;animation-delay:2.7s"></i><img class="emb" src="assets/img/mascot-glass.webp" alt="" aria-hidden="true"><div class="sheen"></div><div class="streak"></div>'+(serial?'<span class="serial m" aria-hidden="true">'+esc(serial)+'</span>':'')+
-  '<div class="hd"><span class="eng" aria-hidden="true">H</span>'+(plain?'<span class="m" style="color:#bdbdbd">Find my pass</span>':'<span class="adm m">'+(cp?'Admit two':'Admit one')+'</span>')+'</div>'+inner+
+function shell(inner,cp,plain,serial,gl){
+  return '<div class="pass'+(cp?' cp':'')+(gl?' gl':'')+'"><div class="holo"></div><div class="rings"></div><div class="spec"></div><i class="glint" style="left:14%;top:18%;animation-delay:.2s"></i><i class="glint" style="left:82%;top:34%;animation-delay:1.3s"></i><i class="glint" style="left:22%;top:70%;animation-delay:2.1s"></i><i class="glint" style="left:74%;top:86%;animation-delay:2.7s"></i><img class="emb" src="assets/img/mascot-glass.webp" alt="" aria-hidden="true"><div class="sheen"></div><div class="streak"></div>'+(serial?'<span class="serial m" aria-hidden="true">'+esc(serial)+'</span>':'')+
+  '<div class="hd"><span class="eng" aria-hidden="true">H</span>'+(plain?'<span class="m" style="color:#bdbdbd">Find my pass</span>':'<span class="adm m">'+(gl?'Guest list':cp?'Admit two':'Admit one')+'</span>')+'</div>'+inner+
   '<div class="ft">'+COINS+'<span class="tag">Larp for life</span><span class="eng" aria-hidden="true">H</span></div></div>';
 }
 function fit(){var e=document.querySelector('.ev');if(!e||e.classList.contains('plain'))return;var s=30;e.style.fontSize=s+'px';while(e.scrollWidth>e.clientWidth&&s>14){s-=1;e.style.fontSize=s+'px'}}
@@ -2574,15 +2591,16 @@ function clipFor(F,side){
   var pts=F.seam.map(function(p){return (p[0]).toFixed(1)+'% '+(p[1]/F.H*100).toFixed(1)+'%'});
   return side==='l'?'polygon(0 0,'+pts.join(',')+',0 100%)':'polygon('+pts.join(',')+',100% 100%,100% 0)';
 }
+function isGL(t){return /^(gl\b|g\.l\.?|guest)/i.test(String(t.tier||'').trim())}
 function card(t,extra){
-  var ev=t.event||{};var cp=(t.admits||1)>1;
+  var ev=t.event||{};var cp=(t.admits||1)>1;var gl=isGL(t);
   var status=t.used?'Used · '+t.at:cp?(t.uses?t.uses+' of '+t.admits+' entered · '+(t.admits-t.uses)+' left':'Valid · admits '+t.admits):'Valid · not used yet';
   return shell(
-  '<div class="kind m">'+(cp?'♥ Couple pass':'Your pass')+'</div><div class="ev">'+esc(ev.name||'HYPTHRY')+'</div><div class="dt m">'+esc([ev.date,ev.time].filter(Boolean).join('  ·  '))+'</div>'+
+  '<div class="kind m">'+(gl?'★ Guest list'+(cp?' · admits '+t.admits:''):cp?'♥ Couple pass':'Your pass')+'</div><div class="ev">'+esc(ev.name||'HYPTHRY')+'</div><div class="dt m">'+esc([ev.date,ev.time].filter(Boolean).join('  ·  '))+'</div>'+
   '<div class="plate"><img alt="Pass QR code" src="'+qrImg(t.qr)+'"></div><div class="tid">'+esc(t.id)+'</div>'+
-  (cp?'<div class="grid"><div class="full"><span class="m">Names</span><b>'+esc(t.name)+(t.partner?' &amp; '+esc(t.partner):'')+'</b></div>':'<div class="grid"><div><span class="m">Name</span><b>'+esc(t.name)+'</b></div><div><span class="m">Pass</span><b>'+esc(t.tier)+'</b></div>')+
+  (cp?'<div class="grid"><div class="full"><span class="m">Names</span><b>'+esc(t.name)+(t.partner?' &amp; '+esc(t.partner):'')+'</b></div>':'<div class="grid"><div><span class="m">Name</span><b>'+esc(t.name)+'</b></div><div><span class="m">Pass</span><b>'+(gl?'Guest list':esc(t.tier))+'</b></div>')+
   '<div class="full"><span class="m">Venue</span><b>'+esc(ev.venue)+'</b></div></div>'+
-  '<div class="st m '+(t.used?'u':'ok')+'">'+esc(status)+'</div>'+(extra||''),cp,false,[t.id,ev.date,ev.name].filter(Boolean).join('  ·  '));
+  '<div class="st m '+(t.used?'u':'ok')+'">'+esc(status)+'</div>'+(extra||''),cp,false,[t.id,ev.date,ev.name].filter(Boolean).join('  ·  '),gl);
 }
 function pass(t,live){
   var ev=t.event||{};var cp=(t.admits||1)>1;var body;
