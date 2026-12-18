@@ -93,8 +93,8 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1.5px #C24860}
 .glitch{position:relative;margin-top:24px;width:min(60vw,250px);aspect-ratio:5/7.6;border-radius:18px;overflow:hidden;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(158deg,#1d1d1f,#0b0b0c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .glitch i{position:absolute;left:0;right:0;height:var(--h);top:var(--t);background:var(--c);opacity:.7;mix-blend-mode:screen;animation:gl .5s steps(2) infinite;animation-delay:var(--dl)}
 @keyframes gl{50%{transform:translateX(var(--x))}}
-#find{position:fixed;inset:0;background:#050505;z-index:15;display:none;overflow:auto}
-#find .card{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(158deg,#1c1c1e,#0e0e0f)}
+#find,#make{position:fixed;inset:0;background:#050505;z-index:15;display:none;overflow:auto}
+#find .card,#make .card{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(158deg,#1c1c1e,#0e0e0f)}
 .it{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.1);padding:14px 0}
 .it b{display:block;font-size:17px;font-weight:400;color:#f4f4f5}.it small{font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.08em;color:#8d8d90}
 .it button{border:0;border-radius:999px;background:#ececee;color:#0b0b0c;font:500 11px "Geist Mono",monospace;letter-spacing:.14em;text-transform:uppercase;padding:13px 16px;white-space:nowrap;cursor:pointer}
@@ -108,6 +108,21 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1.5px #C24860}
 .dcard.gl .h{color:rgba(255,255,255,.2);text-shadow:none}
 .dcard .glb{font-family:"Geist Mono",monospace;font-size:10px;letter-spacing:.25em;text-transform:uppercase;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 0 14px rgba(255,90,120,.5)}
 .glbig{display:inline-block;margin:8px auto 2px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,#ffd0db,#fff,#ffd0db);color:#5c0b1c;font-family:"Syncopate",sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;box-shadow:0 0 22px rgba(255,90,120,.7)}
+</style>
+<style>/* on-spot pass panel */
+#make .lb{display:block;font-family:"Geist Mono",monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#9a9a9e;margin:18px 0 8px}
+#make input{letter-spacing:0;font-size:18px;font-family:Geist,sans-serif}
+#make .seg{display:flex;gap:8px}
+#make .seg button{flex:1;border:0;border-radius:14px;padding:15px 10px;font:500 13px "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.05);color:#cfcfd2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);cursor:pointer}
+#make .seg button.on{background:#98152F;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,140,165,.6),0 0 20px rgba(200,35,63,.4)}
+#make .ck{display:flex;align-items:center;gap:12px;margin-top:20px;font-size:15px;color:#e8e8ea}
+#make .ck input{width:22px;height:22px;accent-color:#C24860;box-shadow:none}
+#make .done h2{font-family:"Syncopate",sans-serif;font-weight:700;font-size:20px;margin:0 0 6px;color:#fff;text-shadow:0 0 16px rgba(200,35,63,.6)}
+#make .done .qr{display:block;width:72%;max-width:260px;margin:18px auto 6px;background:#fff;border-radius:16px;padding:10px}
+#make .done .id{text-align:center;font-family:"Geist Mono",monospace;letter-spacing:.24em;color:#e8e8ea;font-size:14px}
+#make .done .meta{text-align:center;font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9a9a9e;margin-top:8px}
+#make .done a.btn{text-align:center;text-decoration:none}
+#make .done .wa{background:#25D366;color:#05220f}
 </style>
 </head>
 <body>
@@ -131,6 +146,7 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1.5px #C24860}
     </div>
     <div class="status" id="status"></div>
     <div class="row"><button class="btn" id="findBtn">Find a guest</button><button class="btn g" id="lockBtn">Lock</button></div>
+    <button class="btn k" id="newBtn">+ New on-spot pass</button>
   </div>
 </div>
 
@@ -140,6 +156,24 @@ input:focus{outline:none;box-shadow:inset 0 0 0 1.5px #C24860}
     <input id="q" placeholder="Name or HT-…" autocomplete="off" style="letter-spacing:0;font-size:18px;font-family:Geist,sans-serif"><div id="list"></div></div>
 </div></div>
 
+<div id="make"><div class="wrap">
+  <div class="hd"><span class="tag">On-spot pass</span><button class="btn g" id="closeMake" style="width:auto;margin:0;padding:11px 16px">Back to scanner</button></div>
+  <div class="card metal" id="mkForm">
+    <p>For people paying at the door. Same price as online. It goes straight into the sheet.</p>
+    <span class="lb">Pass</span>
+    <div class="seg" id="mkTier"><button type="button" data-v="solo" class="on">Solo · ₹300</button><button type="button" data-v="couple">Couple · ₹550</button></div>
+    <label class="lb" for="mkName">Name</label><input id="mkName" autocomplete="off" placeholder="Full name">
+    <div id="mkPartnerW" style="display:none"><label class="lb" for="mkPartner">Partner's name</label><input id="mkPartner" autocomplete="off" placeholder="Second person"></div>
+    <label class="lb" for="mkPhone">Phone / WhatsApp</label><input id="mkPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="98xxxxxxxx">
+    <span class="lb">Paid by</span>
+    <div class="seg" id="mkPay"><button type="button" data-v="cash" class="on">Cash</button><button type="button" data-v="upi">UPI</button></div>
+    <div id="mkRefW" style="display:none"><label class="lb" for="mkRef">UPI ref (optional)</label><input id="mkRef" autocomplete="off" placeholder="Last 4–6 digits"></div>
+    <label class="ck"><input type="checkbox" id="mkIn" checked> Check them in now</label>
+    <button class="btn k" id="mkGo">Make pass · ₹300 collected</button>
+    <div class="err" id="mkErr"></div>
+  </div>
+  <div class="card metal done" id="mkDone" style="display:none"></div>
+</div></div>
 <div id="res"></div>
 <script>
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -10323,7 +10357,7 @@ function handle(txt){
 function tick(){
   if(!scanning)return;
   var v=$('vid');
-  if(v.readyState>=2&&v.videoWidth&&!($('find').style.display==='block')){
+  if(v.readyState>=2&&v.videoWidth&&!($('find').style.display==='block')&&!($('make').style.display==='block')){
     var w=480,h=Math.round(v.videoHeight*480/v.videoWidth);canvas.width=w;canvas.height=h;ctx.drawImage(v,0,0,w,h);
     var img=ctx.getImageData(0,0,w,h),code=jsQR(img.data,w,h,{inversionAttempts:'dontInvert'});
     if(code&&code.data){if(busy){if(tokenOf(code.data)===lastTok)lastSeen=Date.now()}else handle(code.data)}
@@ -10364,6 +10398,40 @@ function search(){var q=$('q').value.trim();if(q.length<2){$('list').innerHTML='
     Array.prototype.forEach.call($('list').querySelectorAll('button[data-id]'),function(b){b.onclick=function(){b.disabled=true;
       call({door_api:'manual',id:b.getAttribute('data-id')}).then(function(r){show(r);search()}).catch(function(){show({state:'net',title:'No connection'})})}});
   }).catch(function(){$('list').innerHTML='<p style="margin-top:12px">No connection</p>'})}
+
+/* on-spot pass */
+var mk={tier:'solo',pay:'cash',k:''};
+function mkKey(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function seg(id,key,after){Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){b.onclick=function(){
+  Array.prototype.forEach.call($(id).querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});mk[key]=b.getAttribute('data-v');after&&after()}})}
+function mkLabel(){$('mkPartnerW').style.display=mk.tier==='couple'?'block':'none';$('mkRefW').style.display=mk.pay==='upi'?'block':'none';
+  $('mkGo').textContent='Make pass · ₹'+(mk.tier==='couple'?550:300)+' collected'}
+seg('mkTier','tier',mkLabel);$('mkName').oninput=function(){$('mkErr').textContent=''};seg('mkPay','pay',mkLabel);
+function mkReset(){mk.k=mkKey();['mkName','mkPartner','mkPhone','mkRef'].forEach(function(i){$(i).value=''});$('mkIn').checked=true;$('mkErr').textContent='';
+  $('mkForm').style.display='block';$('mkDone').style.display='none';$('mkGo').disabled=false;mkLabel()}
+$('newBtn').onclick=function(){mkReset();$('make').style.display='block';busy=true;$('mkName').focus()};
+$('closeMake').onclick=function(){$('make').style.display='none';busy=false};
+function waNum(p){p=String(p||'').replace(/\D/g,'');if(p.length===10)p='91'+p;return p}
+$('mkGo').onclick=function(){
+  var name=$('mkName').value.trim();if(name.length<2){$('mkErr').textContent='Enter their name';$('mkName').focus();return}
+  $('mkGo').disabled=true;$('mkGo').textContent='Making pass…';$('mkErr').textContent='';
+  call({door_api:'create',k:mk.k,name:name,partner:$('mkPartner').value.trim(),phone:$('mkPhone').value.trim(),tier:mk.tier,pay:mk.pay,ref:$('mkRef').value.trim(),checkin:$('mkIn').checked?'1':'0'})
+  .then(function(r){
+    if(r.state==='pin'){lockOut();$('make').style.display='none';return}
+    if(!r.ok){$('mkGo').disabled=false;mkLabel();$('mkErr').textContent=r.error||'Could not make the pass. Try again.';return}
+    if(r.stats)counts(r.stats);
+    var n=waNum(r.phone),wa='https://wa.me/'+(n||'')+'?text='+encodeURIComponent(r.msg||r.link);
+    var qr='https://quickchart.io/qr?size=480&margin=1&text='+encodeURIComponent(r.link);
+    $('mkDone').innerHTML='<h2>'+(r.checkedIn?'Let in ✓':'Pass made')+'</h2><p style="margin:0">'+esc(r.name)+' · '+esc(r.tier)+' · ₹'+esc(r.paid)+' '+esc(r.pay)+'</p>'+
+      '<img class="qr" alt="Pass QR" src="'+qr+'"><div class="id">'+esc(r.id)+'</div><div class="meta">'+(r.checkedIn?'Checked in · saved to sheet':'Not checked in yet · scan this QR to let them in')+'</div>'+
+      '<a class="btn wa" href="'+wa+'" target="_blank" rel="noopener">Send pass on WhatsApp</a>'+
+      '<a class="btn g" href="'+esc(r.link)+'" target="_blank" rel="noopener">Open their pass</a>'+
+      '<button class="btn k" id="mkNext">+ Another on-spot pass</button><button class="btn g" id="mkBack">Back to scanner</button>';
+    $('mkForm').style.display='none';$('mkDone').style.display='block';
+    $('mkNext').onclick=function(){mkReset();$('mkName').focus()};
+    $('mkBack').onclick=function(){$('make').style.display='none';busy=false};
+    beep(true);
+  }).catch(function(){$('mkGo').disabled=false;mkLabel();$('mkErr').textContent='No connection. Check signal and tap again (it won\'t make a double).'})};
 
 setInterval(refresh,20000);
 if(PIN){call({door_api:'stats'}).then(function(r){if(r.ok)openMain(r.stats);else lockOut()}).catch(function(){openMain(null)})}
