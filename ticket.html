@@ -225,22 +225,34 @@ html,body{overflow-x:clip}
 .stamp{display:none!important}
 @media (prefers-reduced-motion:reduce){.crack .half,.reveal,.reveal img,.seam{transition:none!important}.frac polyline,.seam .g3{animation:none!important;stroke-dashoffset:0!important}.flash{display:none}}
 </style>
-<style>/* ===== guest list: polished silver card, dark engraving, cherry title ===== */
-.pass.gl,.pass.gl.cp{background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,rgba(0,0,0,.03) 1px 3px),linear-gradient(158deg,#f4f4f6 0%,#c3c4c9 22%,#eeeef1 44%,#a7a8ae 68%,#dedfe3 100%)!important;
-  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.35),0 34px 90px rgba(0,0,0,.85),0 0 70px rgba(255,255,255,.12)!important}
-.pass.gl:after{background:linear-gradient(160deg,#fff,rgba(255,255,255,.3) 30%,rgba(0,0,0,.12) 60%,#fff)!important}
-.pass.gl .kind,.pass.gl .grid span,.pass.gl .serial,.pass.gl .m{color:#4a4b51!important;text-shadow:0 1px 0 rgba(255,255,255,.6)!important}
-.pass.gl .dt,.pass.gl .tid,.pass.gl .grid b,.pass.gl .box p,.pass.gl .box h2{color:#141416!important;text-shadow:0 1px 0 rgba(255,255,255,.65)!important}
-.pass.gl .ev{color:#8a1029!important;text-shadow:0 0 10px rgba(255,120,150,.55),0 1px 0 rgba(255,255,255,.7)!important}
-.pass.gl .kind{color:#8a1029!important;font-weight:600}
-.pass.gl .adm{background:#0c0c0d!important;color:#fff!important;box-shadow:none!important}
-.pass.gl .st.ok{background:rgba(0,0,0,.06)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)!important;color:#141416!important}
-.pass.gl .st.u{background:rgba(0,0,0,.08)!important;color:#4a4b51!important}
-.pass.gl .grid{border-top:1px solid rgba(0,0,0,.14)!important}
-.pass.gl .eng{color:rgba(0,0,0,.22)!important;text-shadow:0 1px 0 rgba(255,255,255,.7)!important}
-.pass.gl .ft .tag{color:#2a2a2e!important}
-.pass.gl .emb{opacity:.12!important;filter:grayscale(1) brightness(.4)}
-.pass.gl .sheen{background:radial-gradient(ellipse 60% 45% at 30% 0%,rgba(255,255,255,.5),transparent 70%)!important}
+<style>/* ===== guest list: a GLASS pass. fluted glass, the mascot glowing through, cherry edge light ===== */
+.pass.gl,.pass.gl.cp{background:
+  radial-gradient(ellipse 85% 48% at 50% 24%,rgba(225,45,80,.55),rgba(110,12,32,.35) 45%,transparent 78%),
+  radial-gradient(ellipse 70% 40% at 50% 100%,rgba(152,21,47,.35),transparent 70%),
+  linear-gradient(170deg,#1c0a0f 0%,#080405 55%,#13060a 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,170,190,.28),inset 0 0 40px rgba(255,90,120,.12),0 34px 90px rgba(0,0,0,.85),0 0 90px rgba(200,35,63,.5)!important}
+.pass.gl .emb{opacity:.95!important;width:430px!important;margin-left:-215px!important;top:auto!important;bottom:-120px;mix-blend-mode:screen!important;
+  filter:blur(3px) saturate(1.25) brightness(1.15)!important;animation:glbreathe 3.2s ease-in-out infinite}
+@keyframes glbreathe{0%,100%{opacity:.6}50%{opacity:.9}}
+/* the fluting: vertical glass ribs over everything except the QR plate */
+.pass.gl .rings{display:block!important;position:absolute!important;inset:0;border-radius:inherit;pointer-events:none;z-index:0;animation:none!important;opacity:1!important;mix-blend-mode:normal!important;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,rgba(255,255,255,.02) 1px 5px,rgba(0,0,0,.32) 9px 12px,rgba(255,255,255,.05) 12px 13px)!important;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 60%,rgba(0,0,0,.8) 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 60%,rgba(0,0,0,.8) 100%)}
+.pass.gl .spec{animation:spec 5.5s cubic-bezier(.5,0,.3,1) infinite!important;background:linear-gradient(90deg,transparent,rgba(255,200,215,.10) 35%,rgba(255,255,255,.32) 50%,rgba(255,200,215,.10) 65%,transparent)!important}
+.pass.gl:after{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,140,165,.45) 25%,rgba(194,72,96,.15) 55%,rgba(255,140,165,.6) 85%,rgba(255,255,255,.7))!important;padding:1.4px!important}
+/* type: bright, readable on glass */
+.pass.gl .kind{color:#ffb3c3!important;font-weight:600;letter-spacing:.32em;text-shadow:0 0 12px rgba(255,90,120,.9)!important}
+.pass.gl .ev{color:#fff!important;text-shadow:0 0 6px #fff,0 0 18px rgba(255,120,150,.95),0 0 44px rgba(225,45,80,.8)!important}
+.pass.gl .grid span,.pass.gl .serial,.pass.gl .m{color:rgba(255,215,225,.72)!important;text-shadow:0 1px 2px rgba(0,0,0,.8)!important}
+.pass.gl .dt,.pass.gl .tid,.pass.gl .grid b,.pass.gl .box p,.pass.gl .box h2{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.5)!important}
+.pass.gl .adm{background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 0 18px rgba(255,90,120,.45)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pass.gl .st.ok{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,200,215,.4)!important;color:#fff!important}
+.pass.gl .grid{border-top:1px solid rgba(255,200,215,.22)!important}
+.pass.gl .eng{color:rgba(255,255,255,.18)!important;text-shadow:none!important}
+.pass.gl .ft .tag{color:#ffd0db!important}
+.pass.gl .plate{box-shadow:0 0 0 1px rgba(255,255,255,.6),0 0 0 6px rgba(255,255,255,.08),0 0 50px rgba(225,45,80,.7)!important}
+.pass.gl .sheen{background:radial-gradient(ellipse 60% 40% at 30% 0%,rgba(255,255,255,.14),transparent 70%)!important}
+@media (prefers-reduced-motion:reduce){.pass.gl .emb{animation:none}}
 </style>
 </head>
 <body>
