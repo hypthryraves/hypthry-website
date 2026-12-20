@@ -98,6 +98,51 @@
     return '<a class="card' + (live ? ' is-live' : '') + '" href="' + eventUrl(ev) + '"><div class="card__art"><img src="' + art(ev, 'card') + '" alt="" loading="lazy"><span class="tag mono">' + esc(statusPill(ev)) + '</span></div>' +
       '<div class="card__body"><div class="mono">' + esc([ev.drop, ev.format].filter(Boolean).join(' · ')) + '</div><h3>' + esc(ev.name) + '</h3><p>' + esc([ev.date, ev.venue].filter(Boolean).join(' · ')) + '</p></div></a>';
   }
+  /* ---------- recap (past events) ----------
+     Sheet columns on the event row (all optional): recap_video, recap_poster, recap_photos (links separated by commas
+     or new lines; Google Drive file links work if the file is shared "Anyone with the link"), drive_url, recap_note. */
+  function mediaUrl(u) { u = String(u || '').trim(); if (/^https?:\/\//i.test(u)) return u; if (/^assets\/[\w\-./]+$/.test(u)) return root + u; return ''; }
+  function driveId(u) { var m = String(u || '').match(/(?:\/d\/|[?&]id=)([\w-]{20,})/); return m ? m[1] : ''; }
+  function photoSrc(u) { var id = driveId(u); return id ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1200' : mediaUrl(u); }
+  function photoHref(u) { var id = driveId(u); return id ? 'https://drive.google.com/file/d/' + id + '/view' : mediaUrl(u); }
+  function recapOf(ev) {
+    var photos = String(ev.recap_photos || '').split(/[\n,]+/).map(function (x) { return x.trim(); }).filter(function (x) { return photoSrc(x); }).slice(0, 9);
+    return { video: mediaUrl(ev.recap_video), poster: mediaUrl(ev.recap_poster), photos: photos, drive: safeUrl(ev.drive_url), note: ev.recap_note || '' };
+  }
+  function hasRecap(ev) { var r = recapOf(ev); return !!(r.video || r.photos.length || r.drive); }
+  function recapMediaHtml(ev) {
+    var r = recapOf(ev);
+    return (r.video ? '<div class="recap__video"><video src="' + esc(r.video) + '"' + (r.poster ? ' poster="' + esc(r.poster) + '"' : '') + ' muted loop playsinline autoplay preload="metadata" aria-label="' + esc(ev.name) + ' recap video"></video><button class="recap__sound mono" type="button" aria-pressed="false">Sound on</button></div>' : '') +
+      (r.photos.length ? '<div class="recap__grid">' + r.photos.map(function (u, i) { return '<a href="' + esc(photoHref(u)) + '" target="_blank" rel="noopener"><img src="' + esc(photoSrc(u)) + '" alt="' + esc(ev.name) + ' photo ' + (i + 1) + '" loading="lazy"></a>'; }).join('') + '</div>' : '');
+  }
+  function recapActionsHtml(ev) {
+    var r = recapOf(ev);
+    return '<div class="btns">' + (r.drive ? '<a class="btn btn--fill" href="' + esc(r.drive) + '" target="_blank" rel="noopener">Drop your pics &amp; videos</a>' : '') +
+      '<a class="btn" href="' + root + 'index.html#join">Get the next one</a></div>' +
+      (r.drive ? '<p class="recap__hint">Shot something at ' + esc(ev.name) + '? Upload it to our shared Drive and we\'ll repost the best.</p>' : '');
+  }
+  function recapHtml(ev) {
+    var r = recapOf(ev);
+    var when = [ev.date, ev.time].filter(Boolean).join(' · '), where = [ev.venue, ev.area].filter(Boolean).join(', ');
+    return '<article class="feature recap">' +
+      '<div class="recap__media">' + recapMediaHtml(ev) + '</div>' +
+      '<div class="feature__body">' + BEAMS +
+      '<div class="mono feature__kicker">' + esc([ev.drop, 'Complete'].filter(Boolean).join(' · ')) + '</div>' +
+      '<h3 class="display feature__name">' + esc(ev.name) + '</h3>' +
+      '<p class="feature__tag">' + esc(r.note || 'Thank you for being there.') + '</p>' +
+      '<dl class="facts"><div><dt>When</dt><dd>' + esc(when || '—') + '</dd></div><div><dt>Where</dt><dd>' + esc(where || '—') + '</dd></div></dl>' +
+      recapActionsHtml(ev) +
+      '<a class="more" href="' + eventUrl(ev) + '">The night →</a>' +
+      '</div></article>';
+  }
+  function wireRecap(box) {
+    if (!box) return;
+    box.querySelectorAll('.recap__video').forEach(function (w) {
+      var v = w.querySelector('video'), b = w.querySelector('.recap__sound');
+      if (reduce) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+      if (b) b.addEventListener('click', function () { v.muted = !v.muted; if (!v.muted) { v.play(); } b.setAttribute('aria-pressed', v.muted ? 'false' : 'true'); b.textContent = v.muted ? 'Sound on' : 'Sound off'; });
+    });
+  }
   function renderHome(events, featured) {
     setHeroArt(featured);
     var nx = $('next-drop');
@@ -109,6 +154,12 @@
     }
     var chip = document.querySelector('.nav .chip'); if (chip && featured) { chip.textContent = 'Next drop'; chip.href = eventUrl(featured); }
     var list = events.filter(function (e) { return e.status !== 'past' && e.status !== 'hidden'; });
+    var last = events.filter(function (e) { return e.status === 'past' && hasRecap(e); })[0];
+    var dp = document.querySelector('#drops [data-k="drops_text"]'), rl0 = document.querySelector('.rail a[data-sec="drops"] .rail__l');
+    if (dp && dp.getAttribute('data-orig') === null) dp.setAttribute('data-orig', dp.textContent);
+    if (!list.length && last) { renderRecapHome(last); return; }
+    if (dp && !(SITE && SITE.drops_text)) dp.textContent = dp.getAttribute('data-orig');
+    if (rl0) rl0.textContent = 'Drop';
     var sec = $('drops'); if (sec) sec.hidden = list.length === 0;
     var title = $('drops-title');
     if (title && featured) title.textContent = statusPill(featured) === 'On sale' ? 'On sale now.' : statusPill(featured) === 'Sold out' ? 'Sold out. Next one soon.' : 'Next drop.';
@@ -116,6 +167,17 @@
     if (feat && featured) { feat.innerHTML = featureHtml(featured); wireTickets(feat.querySelector('.tickets'), featured); }
     var grid = $('drops-grid');
     if (grid) { var rest = list.filter(function (e) { return !featured || e.id !== featured.id; }); grid.innerHTML = rest.map(cardHtml).join(''); grid.hidden = !rest.length; }
+  }
+  function renderRecapHome(ev) {
+    var nx = $('next-drop');
+    if (nx) { nx.href = '#drops'; $('next-name').textContent = ev.name; $('next-meta').textContent = 'Watch the recap'; nx.querySelector('.mono').textContent = (ev.drop ? ev.drop + ' · ' : '') + 'Complete'; }
+    var chip = document.querySelector('.nav .chip'); if (chip) { chip.textContent = 'Recap'; chip.href = '#drops'; }
+    var sec = $('drops'); if (sec) sec.hidden = false;
+    var title = $('drops-title'); if (title) title.textContent = (ev.drop ? ev.drop + ' · ' : '') + 'Complete.';
+    var p = document.querySelector('#drops [data-k="drops_text"]'); if (p && !(SITE && SITE.drops_text)) p.textContent = 'Our first night is done. Thank you for coming. Next drop soon: join to hear first.';
+    var feat = $('feature'); if (feat) { feat.innerHTML = recapHtml(ev); wireRecap(feat); }
+    var grid = $('drops-grid'); if (grid) { grid.innerHTML = ''; grid.hidden = true; }
+    var rl = document.querySelector('.rail a[data-sec="drops"] .rail__l'); if (rl) rl.textContent = 'Recap';
   }
   function renderFormats(events) {
     document.querySelectorAll('[data-format]').forEach(function (card) {
@@ -131,7 +193,7 @@
   }
   function renderTicker(ev) {
     var tr = document.querySelector('.ticker__track'); if (!tr || !ev) return;
-    var s = ['A higher frequency', 'Bengaluru', 'Next drop: ' + ev.name, 'Raves', 'Boiler rooms', 'Movement', 'Good times'].join(' · ') + ' · ';
+    var s = ['A higher frequency', 'Bengaluru', (ev.status === 'past' ? (ev.drop ? ev.drop + ': ' : '') + ev.name + ', thank you' : 'Next drop: ' + ev.name), 'Raves', 'Boiler rooms', 'Movement', 'Good times'].join(' · ') + ' · ';
     tr.textContent = new Array(7).join(s);
   }
 
@@ -149,7 +211,18 @@
     set('ev-info', esc(ev.info || 'More details soon'));
     var lineup = lineupOf(ev);
     set('ev-lineup', lineup.length ? lineup.map(esc).join('<br>') : 'Dropping soon');
-    var box = $('ev-tickets'); if (box) { box.innerHTML = ticketsHtml(ev); wireTickets(box.querySelector('.tickets'), ev); }
+    var box = $('ev-tickets');
+    if (ev.status === 'past' && hasRecap(ev)) {
+      set('ev-side', '<p>' + esc(when.join(' · ')) + '<br>' + esc([ev.venue, ev.area].filter(Boolean).join(', ')) + '</p><div class="btns"><a class="btn btn--fill" href="#passes">Watch the recap</a><a class="btn" href="#details">Details</a></div>');
+      var pt = $('passes-title'); if (pt) pt.textContent = 'The night, after.';
+      var lab = document.querySelector('#passes .kick__row .l'); if (lab) lab.textContent = 'Recap';
+      var intro = document.querySelector('#passes .sec-head p'); if (intro) intro.textContent = recapOf(ev).note || 'Thank you for being there.';
+      var deco = document.querySelector('#passes .pass'); if (deco) deco.hidden = true;
+      if (box) { box.innerHTML = '<div class="recap recap--page">' + recapMediaHtml(ev) + recapActionsHtml(ev) + '</div>'; wireRecap(box); }
+      var chip0 = document.querySelector('.nav .chip'); if (chip0) { chip0.textContent = 'Recap'; chip0.href = '#passes'; }
+      document.title = ev.name + ' recap — HYPTHRY'; return;
+    }
+    if (box) { box.innerHTML = ticketsHtml(ev); wireTickets(box.querySelector('.tickets'), ev); }
     var chip = document.querySelector('.nav .chip'); if (chip) { chip.textContent = statusPill(ev); chip.href = '#passes'; }
     document.title = ev.name + ' — HYPTHRY';
   }
@@ -159,6 +232,8 @@
   function apply(data) {
     var events = (data && data.events || []).filter(function (e) { return e && e.id && e.status !== 'hidden'; });
     if (!events.length) return;
+    var RD = C.RECAP_DEFAULTS || {};
+    events.forEach(function (e) { var d = RD[e.id]; if (d) Object.keys(d).forEach(function (k) { if (!e[k]) e[k] = d[k]; }); });
     var visible = events.filter(function (e) { return e.status !== 'past'; });
     var featured = visible.filter(function (e) { return e.featured === 'yes'; })[0] || visible[0] || events[0];
     if (page === 'event') {

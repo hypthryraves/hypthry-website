@@ -353,3 +353,18 @@ a.announce:hover { color: #fff; background: var(--cherry-l); }
 .has-announce .stage { min-height: calc(100svh - 41px); }
 .has-announce .stage__mascot { height: min(calc(94svh - 41px), 980px); }
 [data-k] { white-space: normal; }
+
+/* ---------- recap (past events) ---------- */
+.recap__media { display: flex; flex-direction: column; gap: 6px; background: #000; padding: 6px; }
+.recap__video { position: relative; border-radius: 22px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
+.recap__video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.recap__sound { position: absolute; right: 14px; bottom: 14px; border: 0; border-radius: 999px; padding: 10px 14px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #fff; background: rgba(5,5,5,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer; }
+.recap__sound[aria-pressed="true"] { background: var(--cherry); box-shadow: var(--glow); }
+.recap__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.recap__grid a { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: #111; }
+.recap__grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.8,.2,1), filter .4s; filter: saturate(1.05); }
+.recap__grid a:hover img { transform: scale(1.06); filter: saturate(1.25); }
+.recap__hint { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.feature.recap { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.recap--page { position: relative; display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+@media (max-width: 900px) { .feature.recap { grid-template-columns: 1fr; } }

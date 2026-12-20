@@ -20,9 +20,20 @@ window.HYPTHRY = {
   CONTACT_EMAIL: 'hypthry@gmail.com',
   DM_URL: 'https://ig.me/m/hypthry',
   SITE_CSV_URL: '',
+  /* Recap shown once an event's status is "past". Any of these can be replaced from the sheet by adding the same
+     column to the event's row in the Events tab (recap_video, recap_poster, recap_photos, drive_url, recap_note). */
+  RECAP_DEFAULTS: {
+    afterglow: {
+      recap_video: 'assets/video/afterglow-recap.mp4',
+      recap_poster: 'assets/img/recap/afterglow-poster.webp',
+      recap_photos: 'assets/img/recap/afterglow-1.webp, assets/img/recap/afterglow-2.webp, assets/img/recap/afterglow-3.webp, assets/img/recap/afterglow-4.webp, assets/img/recap/afterglow-5.webp, assets/img/recap/afterglow-6.webp',
+      recap_note: "The music stopped. The glow didn't.",
+      drive_url: ''
+    }
+  },
   FALLBACK: {
     events: [
-      { id: 'afterglow', status: 'on sale', featured: 'yes', drop: 'Chapter 01', name: 'Afterglow', format: 'Rave',
+      { id: 'afterglow', status: 'past', featured: 'yes', drop: 'Chapter 01', name: 'Afterglow', format: 'Rave',
         date: 'Sat 19 Dec', time: '6:00 – 8:30 PM', venue: 'FUKU Coffee', area: 'Kammanahalli, Bengaluru', lineup: '', tagline: 'Larp for Life.',
         info: 'House + R&B · Open to all ages', ticket_url: '',
         tiers: [{ tier: 'Solo', price: '₹300', status: 'available' }, { tier: 'Couple', price: '₹550', status: 'available' }] }
