@@ -118,7 +118,7 @@
   function recapActionsHtml(ev) {
     var r = recapOf(ev);
     return '<div class="btns">' + (r.drive ? '<a class="btn btn--fill" href="' + esc(r.drive) + '" target="_blank" rel="noopener">Drop your pics &amp; videos</a>' : '') +
-      '<a class="btn" href="' + root + 'index.html#join">Get the next one</a></div>' +
+      '<a class="btn" href="' + root + 'past.html">All past events</a><a class="btn" href="' + root + 'index.html#join">Get the next one</a></div>' +
       (r.drive ? '<p class="recap__hint">Shot something at ' + esc(ev.name) + '? Upload it to our shared Drive and we\'ll repost the best.</p>' : '');
   }
   function recapHtml(ev) {
@@ -229,11 +229,13 @@
 
   /* ---------- data: cache → fallback first, then live sheet ---------- */
   var lastJson = '';
+  var EVENTS = [];
   function apply(data) {
     var events = (data && data.events || []).filter(function (e) { return e && e.id && e.status !== 'hidden'; });
     if (!events.length) return;
+    EVENTS = events;
     var RD = C.RECAP_DEFAULTS || {};
-    events.forEach(function (e) { var d = RD[e.id]; if (d) Object.keys(d).forEach(function (k) { if (!e[k]) e[k] = d[k]; }); });
+    events.forEach(function (e) { var d = RD[e.id] || RD[String(e.id).toLowerCase()]; if (d) Object.keys(d).forEach(function (k) { if (!e[k]) e[k] = d[k]; }); });
     var visible = events.filter(function (e) { return e.status !== 'past'; });
     var featured = visible.filter(function (e) { return e.featured === 'yes'; })[0] || visible[0] || events[0];
     if (page === 'event') {
@@ -242,7 +244,7 @@
       renderEvent(ev); renderTicker(ev);
     } else if (page === 'home') {
       renderHome(events, featured); renderFormats(events); renderTicker(featured);
-    } else { renderFormats(events); }
+    } else { renderFormats(events); if (page === 'past') renderPast(); }
     applySite();
   }
   function store(json) { try { localStorage.setItem('hy-events', json); } catch (_) {} }
@@ -307,7 +309,7 @@
     function railFrame(ts) {
       raf = 0;
       var max = document.documentElement.scrollHeight - window.innerHeight;
-      var frac = page === 'home' && max > 0 ? Math.min(1, window.scrollY / max) : (page === 'partners' ? 1 : 0);
+      var frac = page === 'home' && max > 0 ? Math.min(1, window.scrollY / max) : (page === 'partners' || page === 'past' ? 1 : 0);
       var lit = Math.round(frac * ticks.length);
       ticks.forEach(function (t, i) {
         var wave = Math.abs(Math.sin(i * .62 + ts / 140));
@@ -316,7 +318,7 @@
       });
       var active = -1;
       secs.forEach(function (el, i) { if (el && el.getBoundingClientRect().top < window.innerHeight * .45) active = i; });
-      links.forEach(function (a, i) { a.classList.toggle('is-active', i === active); });
+      links.forEach(function (a, i) { a.classList.toggle('is-active', i === active || a.getAttribute('data-sec') === page); });
       energy *= .9;
       if (energy > .02 && !reduce) raf = requestAnimationFrame(railFrame);
     }
@@ -489,6 +491,78 @@
   })();
 
   /* ---------- forms ---------- */
+  /* ---------- past events page: events with status "past" + their photos from the sheet's Gallery tab ---------- */
+  var GAL = [], galView = [], galLoaded = false;
+  function sameEv(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+  function galThumb(it, w) { return it.id ? 'https://drive.google.com/thumbnail?id=' + it.id + '&sz=w' + w : it.url; }
+  function itemsFor(ev) {
+    var items = (GAL || []).filter(function (it) { return sameEv(it.event, ev.id); });
+    if (items.length) return items;
+    return recapOf(ev).photos.map(function (u) { var id = driveId(u); return { event: ev.id, type: 'photo', id: id, url: id ? '' : mediaUrl(u), caption: '', credit: '' }; });
+  }
+  function renderPast() {
+    var list = $('past-list'); if (!list) return;
+    var past = EVENTS.filter(function (e) { return e.status === 'past'; });
+    var cnt = $('past-count'); if (cnt) cnt.textContent = past.length ? past.length + ' night' + (past.length > 1 ? 's' : '') + ' so far. Tap any photo to open it.' : (galLoaded ? 'Nothing here yet.' : 'Loading…');
+    $('past-empty').hidden = past.length > 0;
+    list.innerHTML = past.map(function (ev, k) {
+      var r = recapOf(ev), items = itemsFor(ev), photos = items.filter(function (x) { return x.type === 'photo'; }).length, vids = items.length - photos;
+      var when = [ev.date, ev.time].filter(Boolean).join(' · '), where = [ev.venue, ev.area].filter(Boolean).join(', ');
+      return '<article class="pe" id="ev-' + esc(String(ev.id).toLowerCase()) + '">' +
+        '<div class="pe__head"><div>' +
+          '<div class="mono pe__kick">' + esc([ev.drop, when].filter(Boolean).join('  ·  ')) + '</div>' +
+          '<h3 class="display pe__name">' + esc(ev.name) + '</h3>' +
+          (where ? '<div class="mono pe__where">' + esc(where) + '</div>' : '') +
+          (r.note ? '<p class="pe__note">' + esc(r.note) + '</p>' : '') +
+        '</div><div class="btns pe__btns">' +
+          (r.drive ? '<a class="btn btn--fill" href="' + esc(r.drive) + '" target="_blank" rel="noopener">Add your pics &amp; videos</a>' : '') +
+          '<a class="btn" href="' + eventUrl(ev) + '">Event page</a></div></div>' +
+        (r.video ? '<div class="recap__video pe__video"><video src="' + esc(r.video) + '"' + (r.poster ? ' poster="' + esc(r.poster) + '"' : '') + ' muted loop playsinline autoplay preload="metadata" aria-label="' + esc(ev.name) + ' recap video"></video><button class="recap__sound mono" type="button" aria-pressed="false">Sound on</button></div>' : '') +
+        (items.length ? '<div class="mono pe__count">' + [photos ? photos + ' photo' + (photos > 1 ? 's' : '') : '', vids ? vids + ' video' + (vids > 1 ? 's' : '') : ''].filter(Boolean).join(' · ') + '</div>' +
+          '<div class="gal-grid" data-ev="' + k + '">' + items.map(function (it, i) {
+            return '<button type="button" class="gi' + (it.type === 'video' ? ' gi--video' : '') + (i >= 12 ? ' gi--more' : '') + '" data-i="' + i + '" aria-label="' + (it.type === 'video' ? 'Play video' : 'Open photo') + ' ' + (i + 1) + ' from ' + esc(ev.name) + '">' +
+              '<img src="' + esc(galThumb(it, 700)) + '" alt="" loading="lazy" onerror="this.closest(\'.gi\').classList.add(\'gi--broken\')">' +
+              (it.type === 'video' ? '<span class="gi__play" aria-hidden="true"></span>' : '') +
+              (it.caption || it.credit ? '<span class="gi__cap mono">' + esc(it.caption || '') + (it.credit ? (it.caption ? ' · ' : '') + esc(it.credit) : '') + '</span>' : '') + '</button>';
+          }).join('') + '</div>' + (items.length > 12 ? '<button type="button" class="btn pe__all" data-ev="' + k + '">Show all ' + items.length + '</button>' : '')
+        : '<p class="pe__none">Photos dropping soon.</p>') +
+        '</article>';
+    }).join('');
+    list.querySelectorAll('.gal-grid').forEach(function (g) {
+      var ev = past[+g.getAttribute('data-ev')], items = itemsFor(ev);
+      g.querySelectorAll('.gi').forEach(function (b) { b.addEventListener('click', function () { galView = items; openLb(+b.getAttribute('data-i'), ev); }); });
+    });
+    list.querySelectorAll('.pe__all').forEach(function (b) { b.addEventListener('click', function () { b.previousElementSibling.classList.add('is-all'); b.remove(); }); });
+    wireRecap(list);
+  }
+  var lb = $('lightbox'), lbI = 0, lbBack = null, lbEv = null;
+  function lbShow(i) {
+    lbI = (i + galView.length) % galView.length; var it = galView[lbI], st = $('lb-stage');
+    st.innerHTML = it.type === 'video' && it.id ? '<iframe src="https://drive.google.com/file/d/' + it.id + '/preview" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>' :
+      '<img src="' + esc(galThumb(it, 2000)) + '" alt="' + esc(it.caption || (lbEv ? lbEv.name + ' photo' : 'Photo')) + '">';
+    $('lb-cap').textContent = [lbEv && lbEv.name, it.caption, it.credit, (lbI + 1) + ' / ' + galView.length].filter(Boolean).join('  ·  ');
+  }
+  function openLb(i, ev) { if (!lb) return; lbEv = ev; lbBack = document.activeElement; lb.hidden = false; document.body.style.overflow = 'hidden'; lbShow(i); lb.querySelector('.lb__close').focus(); }
+  function closeLb() { lb.hidden = true; $('lb-stage').innerHTML = ''; document.body.style.overflow = ''; if (lbBack) lbBack.focus(); }
+  if (lb) {
+    lb.querySelector('.lb__close').addEventListener('click', closeLb);
+    lb.querySelector('.lb__prev').addEventListener('click', function () { lbShow(lbI - 1); });
+    lb.querySelector('.lb__next').addEventListener('click', function () { lbShow(lbI + 1); });
+    lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+    lb.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLb(); else if (e.key === 'ArrowLeft') lbShow(lbI - 1); else if (e.key === 'ArrowRight') lbShow(lbI + 1); });
+    var sx = null; lb.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) lbShow(lbI + (dx < 0 ? 1 : -1)); sx = null; });
+  }
+  if (page === 'past') (function loadGallery() {
+    function use(txt) { try { var d = JSON.parse(txt); if (d && d.items) { GAL = d.items; galLoaded = true; renderPast(); return true; } } catch (_) {} return false; }
+    try { var c = localStorage.getItem('hy-gallery'); if (c) use(c); } catch (_) {}
+    if (!window.fetch) return;
+    fetch(C.SIGNUP_ENDPOINT + '?gallery=1&t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.text(); }).then(function (txt) {
+      if (use(txt)) { try { localStorage.setItem('hy-gallery', txt); } catch (_) {} }
+      else { galLoaded = true; renderPast(); }
+    }).catch(function () { galLoaded = true; renderPast(); });
+  })();
+
   function post(data) { return fetch(C.SIGNUP_ENDPOINT, { method: 'POST', mode: 'no-cors', body: data }); }
   var form = document.querySelector('#join-form');
   if (form) form.addEventListener('submit', function (e) {
