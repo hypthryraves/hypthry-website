@@ -414,3 +414,7 @@ a.announce:hover { color: #fff; background: var(--cherry-l); }
 .pe .gal-grid.is-all .gi--more { display: block; }
 .pe__all { margin-top: 14px; }
 .pe__none { color: var(--muted); }
+
+.lb__dl { position: absolute; top: 18px; left: 18px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #fff; text-decoration: none; background: var(--cherry); box-shadow: var(--glow); }
+.lb__dl::before { content: "↓"; font-size: 14px; letter-spacing: 0; }
+.lb__dl:hover { background: var(--cherry-l, #C24860); }

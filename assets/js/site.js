@@ -515,7 +515,7 @@
           (where ? '<div class="mono pe__where">' + esc(where) + '</div>' : '') +
           (r.note ? '<p class="pe__note">' + esc(r.note) + '</p>' : '') +
         '</div><div class="btns pe__btns">' +
-          (r.drive ? '<a class="btn btn--fill" href="' + esc(r.drive) + '" target="_blank" rel="noopener">Add your pics &amp; videos</a>' : '') +
+          (r.drive ? '<a class="btn btn--fill" href="' + esc(r.drive) + '" target="_blank" rel="noopener">Add your pics &amp; videos</a><a class="btn" href="' + esc(r.drive) + '" target="_blank" rel="noopener" title="Opens the Drive folder: use Download all there">Download all</a>' : '') +
           '<a class="btn" href="' + eventUrl(ev) + '">Event page</a></div></div>' +
         (r.video ? '<div class="recap__video pe__video"><video src="' + esc(r.video) + '"' + (r.poster ? ' poster="' + esc(r.poster) + '"' : '') + ' muted loop playsinline autoplay preload="metadata" aria-label="' + esc(ev.name) + ' recap video"></video><button class="recap__sound mono" type="button" aria-pressed="false">Sound on</button></div>' : '') +
         (items.length ? '<div class="mono pe__count">' + [photos ? photos + ' photo' + (photos > 1 ? 's' : '') : '', vids ? vids + ' video' + (vids > 1 ? 's' : '') : ''].filter(Boolean).join(' · ') + '</div>' +
@@ -541,6 +541,13 @@
     st.innerHTML = it.type === 'video' && it.id ? '<iframe src="https://drive.google.com/file/d/' + it.id + '/preview" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>' :
       '<img src="' + esc(galThumb(it, 2000)) + '" alt="' + esc(it.caption || (lbEv ? lbEv.name + ' photo' : 'Photo')) + '">';
     $('lb-cap').textContent = [lbEv && lbEv.name, it.caption, it.credit, (lbI + 1) + ' / ' + galView.length].filter(Boolean).join('  ·  ');
+    var dl = $('lb-dl');
+    if (dl) {
+      var nm = String((lbEv && lbEv.name) || 'hypthry').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + (lbI + 1);
+      if (it.id) { dl.href = 'https://drive.google.com/uc?export=download&id=' + it.id; dl.removeAttribute('download'); }
+      else { dl.href = it.url; dl.setAttribute('download', nm + (/\.(\w+)(\?|$)/.exec(it.url) ? '.' + /\.(\w+)(\?|$)/.exec(it.url)[1] : '')); }
+      dl.textContent = it.type === 'video' ? 'Download video' : 'Download photo';
+    }
   }
   function openLb(i, ev) { if (!lb) return; lbEv = ev; lbBack = document.activeElement; lb.hidden = false; document.body.style.overflow = 'hidden'; lbShow(i); lb.querySelector('.lb__close').focus(); }
   function closeLb() { lb.hidden = true; $('lb-stage').innerHTML = ''; document.body.style.overflow = ''; if (lbBack) lbBack.focus(); }
